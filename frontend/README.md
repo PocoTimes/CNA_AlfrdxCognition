@@ -34,7 +34,7 @@ Every amount and reference links to `/source`, which opens the pack file with th
 |---|---|
 | `N8N_WEBHOOK_URL` | Approved messages are POSTed here instead of mocked |
 | `ASK_AGENT_URL` | Ask tab forwards `{question, client, items, holds}` (the agent's own records for this run) here and expects `{answer, refs?}`. `chase/ask_server.py` today; Cognition can take the same slot |
-| `GEMINI_API_KEY` | Passed to `run.py` (message polish, matching free-text replies; trace marks those steps "model") and, if you start `ask_server.py` as above, to Ask. Without it Ask matches keywords only. The newest Flash model is picked automatically (`GEMINI_MODEL` to pin one) |
+| `GEMINI_API_KEY` | Passed to `run.py` (message polish, matching free-text replies; trace marks those steps "model") and, if you start `ask_server.py` as above, to Ask. Without it Ask matches keywords only. The newest Flash model is picked automatically; on 5 Dec it timed out, so pin a fast one: `GEMINI_MODEL=gemini-3.1-flash-lite` (Ask answers in 1–4 s) |
 | `PACK_DIR` / `PYTHON` | Override the data pack root (default `..`) / Python binary |
 
 ## API
