@@ -94,3 +94,16 @@ It finds 3 holds and 0 false alarms across all 337 emails:
 
 Holds are written to `out/holds.json` and added to every `open_items*.json` as `"holds": [...]`,
 each with `status: "on_hold" | "verified"`, `reasons`, `question` (what to do), `requested_change` and `evidence`.
+
+## Ask backend (for the Ask tab)
+
+```bash
+python ask_server.py          # http://localhost:8787/ask   (PORT=... to change)
+```
+Set `ASK_AGENT_URL=http://localhost:8787/ask` in the front end.
+
+`POST {question, client, items?}` returns `{answer, refs}`. If `items` is left out, it reads `out/open_items.json`, and holds
+always come from there. Answers are built only from the agent's items and holds. Every ref is a real piece of evidence
+(`file`, `locator`, `excerpt`, `note`). With `GEMINI_API_KEY` set, Gemini writes the answer, and any ref it makes up is
+dropped. Without a key, rules answer: "what's outstanding" gives the pending list, and anything else gives the best-matching
+items. CORS is open, so the Next.js app can call it directly.
