@@ -126,6 +126,10 @@ def answer(payload: dict) -> dict:
     client = payload.get("client") or "hughes"
     file_items, holds = load_state(client)
     items = payload.get("items") or file_items
+    holds = payload.get("holds", holds)  # the app's copy is the live one (Fiona may have released some)
+    # only this client's holds plus the firm's own inbox, never another client's emails
+    holds = [h for h in holds if not re.match(r"(clients|this-week)/", (h.get("evidence") or [{}])[0].get("file", ""))
+             or (h.get("evidence") or [{}])[0].get("file", "").split("/")[1] == client]
     return llm_answer(question, items, holds) or rule_answer(question, items, holds)
 
 
