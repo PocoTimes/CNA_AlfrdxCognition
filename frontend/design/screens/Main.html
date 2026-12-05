@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Chase queue</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#525252}
+button{font-family:inherit}
+.num{font-family:Geist,system-ui,sans-serif;font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}
+</style>
+</helmet>
+<div style="min-height: 960px; font-family: Geist, system-ui, sans-serif; font-size: 14px; color: #0A0A0A; background: #FFFFFF; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; height: 52px; padding: 0 24px; border-bottom: 1px solid #E5E5E5">
+<a href="Overview.dc.html" style="font-weight: 600; font-size: 15px; letter-spacing: -0.01em; text-decoration: none">Keane &amp; Keith</a>
+<nav style="display: flex; gap: 20px; font-size: 13px">
+<a href="Overview.dc.html" style="color: #0A0A0A; text-decoration: none; font-weight: 500">Chase</a>
+<a href="FionaHandoff.dc.html" style="color: #737373; text-decoration: none">Decisions <span class="num">2</span></a>
+</nav>
+<div style="flex-grow: 1"></div>
+<span style="font-size: 12px; color: #737373">Sample data</span>
+<span aria-label="Signed in as Tom" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #F0F0F0; font-size: 11px; font-weight: 600">TM</span>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px; padding: 20px 24px; border-bottom: 1px solid #E5E5E5">
+<div style="flex-grow: 1">
+<div style="font-size: 12px; color: #737373"><a href="Overview.dc.html" style="color: #737373">Clients</a> / Hughes Build &amp; Renovate</div>
+<h1 style="margin: 4px 0 0; font-size: 22px; font-weight: 600; letter-spacing: -0.02em">Hughes Build &amp; Renovate</h1>
+<div style="margin-top: 4px; font-size: 13px; color: #737373">Sam Hughes · VAT and CIS · Sep to Nov 2026</div>
+</div>
+<button style="min-height: 40px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 4px; background: #FFFFFF; font-size: 13px; color: #0A0A0A">Import file</button>
+<a href="AfterReply.dc.html" style="display: inline-flex; align-items: center; min-height: 40px; padding: 0 14px; border-radius: 4px; background: #0A0A0A; color: #FFFFFF; font-size: 13px; font-weight: 500; text-decoration: none">Ingest reply</a>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; flex-grow: 1">
+
+<section style="flex: 1 1 320px; max-width: 360px; min-width: 0; border-right: 1px solid #E5E5E5">
+<div role="tablist" style="display: flex; gap: 16px; padding: 0 20px; border-bottom: 1px solid #E5E5E5; font-size: 13px; overflow-x: auto">
+<button role="tab" aria-selected="true" style="min-height: 44px; padding: 0; border: 0; border-bottom: 1.5px solid #0A0A0A; margin-bottom: -1px; background: none; font-size: 13px; font-weight: 500; color: #0A0A0A">All <span class="num">6</span></button>
+<button role="tab" aria-selected="false" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 13px; color: #737373">Not asked <span class="num">6</span></button>
+<button role="tab" aria-selected="false" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 13px; color: #737373">Asked <span class="num">0</span></button>
+<button role="tab" aria-selected="false" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 13px; color: #737373">Fiona <span class="num">0</span></button>
+</div>
+
+<button style="width: 100%; text-align: left; padding: 14px 20px; border: 0; border-bottom: 1px solid #F0F0F0; box-shadow: inset 2px 0 0 #0A0A0A; background: #F7F7F7; display: grid; grid-template-columns: 16px 1fr auto; gap: 4px 10px; cursor: pointer; color: #0A0A0A">
+<span aria-label="Not asked" style="width: 8px; height: 1.5px; background: #737373; margin-top: 9px"></span>
+<span style="font-size: 13px; font-weight: 500">No October CIS statement from Brixton Dev</span>
+<span class="num" style="font-size: 13px">2,400.00</span>
+<span></span>
+<span class="num" style="font-size: 11px; color: #737373; grid-column: 2 / 4">001 · bank.csv r33 · INV-HB-112</span>
+</button>
+<button style="width: 100%; text-align: left; padding: 14px 20px; border: 0; border-bottom: 1px solid #F0F0F0; background: #FFFFFF; display: grid; grid-template-columns: 16px 1fr auto; gap: 4px 10px; cursor: pointer; color: #0A0A0A">
+<span aria-label="Not asked" style="width: 8px; height: 1.5px; background: #737373; margin-top: 9px"></span>
+<span style="font-size: 13px">Bank £80 over invoice less CIS</span>
+<span class="num" style="font-size: 13px">4,180.00</span>
+<span></span>
+<span class="num" style="font-size: 11px; color: #737373; grid-column: 2 / 4">002 · bank.csv r58 · INV-HB-115</span>
+</button>
+<button style="width: 100%; text-align: left; padding: 14px 20px; border: 0; border-bottom: 1px solid #F0F0F0; background: #FFFFFF; display: grid; grid-template-columns: 16px 1fr auto; gap: 4px 10px; cursor: pointer; color: #0A0A0A">
+<span aria-label="Not asked" style="width: 8px; height: 1.5px; background: #737373; margin-top: 9px"></span>
+<span style="font-size: 13px">Travis Perkins, no receipt</span>
+<span class="num" style="font-size: 13px">−612.40</span>
+<span></span>
+<span class="num" style="font-size: 11px; color: #737373; grid-column: 2 / 4">003 · bank.csv r41</span>
+</button>
+<button style="width: 100%; text-align: left; padding: 14px 20px; border: 0; border-bottom: 1px solid #F0F0F0; background: #FFFFFF; display: grid; grid-template-columns: 16px 1fr auto; gap: 4px 10px; cursor: pointer; color: #0A0A0A">
+<span aria-label="Not asked" style="width: 8px; height: 1.5px; background: #737373; margin-top: 9px"></span>
+<span style="font-size: 13px">VAT charged where reverse charge may apply</span>
+<span class="num" style="font-size: 13px">1,100.00</span>
+<span></span>
+<span class="num" style="font-size: 11px; color: #737373; grid-column: 2 / 4">004 · INV-HB-118 p1</span>
+</button>
+<button style="width: 100%; text-align: left; padding: 14px 20px; border: 0; border-bottom: 1px solid #F0F0F0; background: #FFFFFF; display: grid; grid-template-columns: 16px 1fr auto; gap: 4px 10px; cursor: pointer; color: #0A0A0A">
+<span aria-label="Not asked" style="width: 8px; height: 1.5px; background: #737373; margin-top: 9px"></span>
+<span style="font-size: 13px">Fuel, business use unconfirmed</span>
+<span class="num" style="font-size: 13px">−380.00</span>
+<span></span>
+<span class="num" style="font-size: 11px; color: #737373; grid-column: 2 / 4">005 · bank.csv r12, r37, r66</span>
+</button>
+<button style="width: 100%; text-align: left; padding: 14px 20px; border: 0; border-bottom: 1px solid #F0F0F0; background: #FFFFFF; display: grid; grid-template-columns: 16px 1fr auto; gap: 4px 10px; cursor: pointer; color: #0A0A0A">
+<span aria-label="Not asked" style="width: 8px; height: 1.5px; background: #737373; margin-top: 9px"></span>
+<span style="font-size: 13px">Cash withdrawal, purpose unknown</span>
+<span class="num" style="font-size: 13px">−150.00</span>
+<span></span>
+<span class="num" style="font-size: 11px; color: #737373; grid-column: 2 / 4">006 · bank.csv r55</span>
+</button>
+</section>
+
+<section style="flex: 999 1 460px; min-width: 0; padding: 28px 32px; display: flex; flex-direction: column; gap: 28px">
+<div>
+<div class="num" style="font-size: 12px; color: #737373">001 · NOT ASKED</div>
+<h2 style="margin: 6px 0 0; font-size: 20px; font-weight: 600; letter-spacing: -0.015em; line-height: 1.3">October CIS deduction statement missing from Brixton Dev Ltd</h2>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 10px">
+<div style="font-size: 12px; font-weight: 500; color: #737373">Reconciliation</div>
+<table style="width: 100%; border-collapse: collapse; font-size: 13px">
+<tbody>
+<tr style="border-top: 1px solid #E5E5E5"><td style="padding: 10px 0">Labour on INV-HB-112</td><td class="num" style="padding: 10px 0; color: #737373; font-size: 12px"><a href="#" style="color: #737373">INV-HB-112.pdf p1</a></td><td class="num" style="padding: 10px 0; text-align: right">3,000.00</td></tr>
+<tr style="border-top: 1px solid #E5E5E5"><td style="padding: 10px 0">CIS deduction, 20% of labour</td><td class="num" style="padding: 10px 0; color: #737373; font-size: 12px">rule: registered subcontractor</td><td class="num" style="padding: 10px 0; text-align: right">−600.00</td></tr>
+<tr style="border-top: 1px solid #0A0A0A; font-weight: 600"><td style="padding: 10px 0">Expected in bank</td><td class="num" style="padding: 10px 0; font-size: 12px; font-weight: 400"><a href="#">bank.csv r33 · 14 Oct</a></td><td class="num" style="padding: 10px 0; text-align: right">2,400.00 ✓</td></tr>
+</tbody>
+</table>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px; max-width: 620px">
+<div style="font-size: 12px; font-weight: 500; color: #737373">Why it's open</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6">The payment reconciles. But Sam can only claim the £600 against his tax with the contractor's monthly CIS statement, and <span class="num" style="font-size: 12px">cis/</span> has none from Brixton Dev for October.</p>
+</div>
+
+<div style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 500; color: #737373">History</div>
+<div class="num" style="font-size: 12px; color: #525252">05 Dec 09:12 · flagged on import of bank.csv</div>
+</div>
+
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button style="min-height: 40px; padding: 0 14px; border: 0; border-radius: 4px; background: #0A0A0A; color: #FFFFFF; font-size: 13px; font-weight: 500">Add to message</button>
+<button style="min-height: 40px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 4px; background: #FFFFFF; font-size: 13px; color: #0A0A0A">Send to Fiona</button>
+<button style="min-height: 40px; padding: 0 14px; border: 0; background: none; font-size: 13px; color: #737373">Mark not needed</button>
+</div>
+</section>
+
+<section style="flex: 1 1 340px; max-width: 400px; min-width: 0; border-left: 1px solid #E5E5E5; padding: 28px 24px; display: flex; flex-direction: column; gap: 18px">
+<div>
+<div style="font-size: 12px; font-weight: 500; color: #737373">Draft</div>
+<h2 style="margin: 6px 0 0; font-size: 16px; font-weight: 600">To Sam, 4 questions</h2>
+<div class="num" style="margin-top: 4px; font-size: 12px; color: #737373">sam.test@ourteam.dev · test inbox</div>
+</div>
+<div style="font-size: 14px; line-height: 1.6; display: flex; flex-direction: column; gap: 10px; padding: 16px 0; border-top: 1px solid #E5E5E5; border-bottom: 1px solid #E5E5E5">
+<p style="margin: 0">Hi Sam, a few things before we can finish Sep to Nov. A quick voice note back is fine.</p>
+<p style="margin: 0">1. Can you get Brixton Dev to send their October CIS statement? They took £600 off your £3,000 invoice. <sup class="num" style="color: #737373">001</sup></p>
+<p style="margin: 0">2. On the Norwood Homes job (INV-HB-115), how much was materials? <sup class="num" style="color: #737373">002</sup></p>
+<p style="margin: 0">3. Which job was the £612.40 at Travis Perkins on 21 Oct for? <sup class="num" style="color: #737373">003</sup></p>
+<p style="margin: 0">4. Is all the fuel (£380) for the van? <sup class="num" style="color: #737373">005</sup></p>
+<p style="margin: 0">Thanks, Tom</p>
+</div>
+<p style="margin: 0; font-size: 13px; color: #525252; line-height: 1.5">004 is held for Fiona: the answer changes the invoice, not a fact Sam can give.</p>
+<div style="display: flex; flex-direction: column; gap: 8px; font-size: 13px">
+<label style="display: flex; gap: 10px; align-items: center"><input type="checkbox" checked style="width: 16px; height: 16px; accent-color: #0A0A0A" /> Remind every 3 working days, up to 3 times</label>
+<label style="display: flex; gap: 10px; align-items: center"><input type="checkbox" checked style="width: 16px; height: 16px; accent-color: #0A0A0A" /> Reminders list only open items</label>
+</div>
+<div style="display: flex; gap: 8px">
+<button style="min-height: 40px; flex-grow: 1; border: 0; border-radius: 4px; background: #0A0A0A; color: #FFFFFF; font-size: 13px; font-weight: 500">Send to test inbox</button>
+<button style="min-height: 40px; padding: 0 14px; border: 1px solid #D4D4D4; border-radius: 4px; background: #FFFFFF; font-size: 13px; color: #0A0A0A">Copy</button>
+</div>
+</section>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":960}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

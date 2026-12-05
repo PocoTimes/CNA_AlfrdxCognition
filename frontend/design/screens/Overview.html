@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Practice overview</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#525252}
+button{font-family:inherit}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}
+</style>
+</helmet>
+<div style="min-height: 820px; font-family: Geist, system-ui, sans-serif; font-size: 14px; color: #0A0A0A; background: #FFFFFF; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; height: 52px; padding: 0 24px; border-bottom: 1px solid #E5E5E5">
+<a href="Overview.dc.html" style="font-weight: 600; font-size: 15px; letter-spacing: -0.01em; text-decoration: none">Keane &amp; Keith</a>
+<nav style="display: flex; gap: 20px; font-size: 13px">
+<a href="Overview.dc.html" style="color: #0A0A0A; text-decoration: none; font-weight: 500">Chase</a>
+<a href="FionaHandoff.dc.html" style="color: #737373; text-decoration: none">Decisions <span class="num">2</span></a>
+</nav>
+<div style="flex-grow: 1"></div>
+<span class="num" style="font-size: 12px; color: #737373">Last import 5 Dec 09:12 · Sample data</span>
+<span aria-label="Signed in as Tom" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #F0F0F0; font-size: 11px; font-weight: 600">TM</span>
+</header>
+
+<main style="max-width: 1280px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 36px 24px; display: flex; flex-direction: column; gap: 24px">
+<div style="display: flex; flex-wrap: wrap; align-items: flex-end; gap: 16px">
+<div style="flex-grow: 1">
+<h1 style="margin: 0; font-size: 26px; font-weight: 600; letter-spacing: -0.025em">Who do we need to hear from?</h1>
+<p style="margin: 6px 0 0; font-size: 14px; color: #737373">Sorted by nearest deadline with something unanswered.</p>
+</div>
+<div role="tablist" style="display: flex; gap: 20px">
+<button role="tab" aria-selected="true" style="min-height: 44px; padding: 0; border: 0; border-bottom: 1.5px solid #0A0A0A; background: none; font-size: 13px; font-weight: 500; color: #0A0A0A">Has open items <span class="num">4</span></button>
+<button role="tab" aria-selected="false" style="min-height: 44px; padding: 0; border: 0; background: none; font-size: 13px; color: #737373">All clients <span class="num">5</span></button>
+</div>
+</div>
+
+<div style="overflow-x: auto; border-top: 1px solid #0A0A0A">
+<table style="width: 100%; min-width: 960px; border-collapse: collapse; font-size: 13px">
+<thead>
+<tr style="text-align: left; color: #737373; font-size: 12px">
+<th style="padding: 12px 16px 12px 0; font-weight: 500">Client</th>
+<th style="padding: 12px 16px; font-weight: 500">Next deadline</th>
+<th style="padding: 12px 16px; font-weight: 500; text-align: right">Not asked</th>
+<th style="padding: 12px 16px; font-weight: 500; text-align: right">Waiting</th>
+<th style="padding: 12px 16px; font-weight: 500; text-align: right">Fiona</th>
+<th style="padding: 12px 16px; font-weight: 500">Oldest open</th>
+<th style="padding: 12px 16px; font-weight: 500">Next nudge</th>
+<th style="padding: 12px 0 12px 16px; font-weight: 500">Last heard</th>
+</tr>
+</thead>
+<tbody class="num">
+<tr style="border-top: 1px solid #E5E5E5; background: #F7F7F7; box-shadow: inset 2px 0 0 #0A0A0A">
+<td style="padding: 16px 16px 16px 12px"><a href="Main.dc.html" style="font-weight: 500; text-decoration: none">Hughes Build &amp; Renovate</a><div style="margin-top: 2px; font-size: 12px; color: #737373">Sam Hughes · VAT, CIS</div></td>
+<td style="padding: 16px">[VAT due date]<div style="margin-top: 2px; font-size: 12px; color: #737373">firm/deadlines</div></td>
+<td style="padding: 16px; text-align: right">1</td>
+<td style="padding: 16px; text-align: right">2</td>
+<td style="padding: 16px; text-align: right; font-weight: 600"><span style="display: inline-flex; align-items: center; gap: 6px"><span aria-hidden="true" style="width: 7px; height: 7px; background: #0A0A0A"></span>2</span></td>
+<td style="padding: 16px">14 Oct · CIS statement</td>
+<td style="padding: 16px">10 Dec</td>
+<td style="padding: 16px 0 16px 16px">5 Dec · voice note</td>
+</tr>
+<tr style="border-top: 1px solid #E5E5E5">
+<td style="padding: 16px 16px 16px 0"><a href="#" style="font-weight: 500; text-decoration: none">Jordan Lee</a><div style="margin-top: 2px; font-size: 12px; color: #737373">Sole trader · Self Assessment</div></td>
+<td style="padding: 16px">31 Jan<div style="margin-top: 2px; font-size: 12px; color: #737373">SA return</div></td>
+<td style="padding: 16px; text-align: right">0</td>
+<td style="padding: 16px; text-align: right">4</td>
+<td style="padding: 16px; text-align: right; color: #A3A3A3">0</td>
+<td style="padding: 16px">Sep · mixed spending</td>
+<td style="padding: 16px">6 Dec</td>
+<td style="padding: 16px 0 16px 16px; font-weight: 500">No reply in 18 days</td>
+</tr>
+<tr style="border-top: 1px solid #E5E5E5">
+<td style="padding: 16px 16px 16px 0"><a href="#" style="font-weight: 500; text-decoration: none">Marram &amp; Moth</a><div style="margin-top: 2px; font-size: 12px; color: #737373">Online shop · VAT</div></td>
+<td style="padding: 16px">[VAT due date]<div style="margin-top: 2px; font-size: 12px; color: #737373">firm/deadlines</div></td>
+<td style="padding: 16px; text-align: right">2</td>
+<td style="padding: 16px; text-align: right; color: #A3A3A3">0</td>
+<td style="padding: 16px; text-align: right; color: #A3A3A3">0</td>
+<td style="padding: 16px">Nov · Etsy refund</td>
+<td style="padding: 16px; color: #737373">Not scheduled</td>
+<td style="padding: 16px 0 16px 16px">28 Nov · voice note</td>
+</tr>
+<tr style="border-top: 1px solid #E5E5E5">
+<td style="padding: 16px 16px 16px 0"><a href="#" style="font-weight: 500; text-decoration: none">Helen Carter</a><div style="margin-top: 2px; font-size: 12px; color: #737373">Landlord · Self Assessment</div></td>
+<td style="padding: 16px">31 Jan<div style="margin-top: 2px; font-size: 12px; color: #737373">SA return</div></td>
+<td style="padding: 16px; text-align: right; color: #A3A3A3">0</td>
+<td style="padding: 16px; text-align: right">1</td>
+<td style="padding: 16px; text-align: right; color: #A3A3A3">0</td>
+<td style="padding: 16px">Sep · agent statement</td>
+<td style="padding: 16px">9 Dec</td>
+<td style="padding: 16px 0 16px 16px">3 Dec · email</td>
+</tr>
+<tr style="border-top: 1px solid #E5E5E5; border-bottom: 1px solid #E5E5E5; color: #737373">
+<td style="padding: 16px 16px 16px 0"><a href="#" style="font-weight: 500; text-decoration: none; color: #525252">Larkhall Coffee Roasters</a><div style="margin-top: 2px; font-size: 12px">Ltd · VAT</div></td>
+<td style="padding: 16px">[VAT due date]</td>
+<td style="padding: 16px; text-align: right">0</td>
+<td style="padding: 16px; text-align: right">0</td>
+<td style="padding: 16px; text-align: right">0</td>
+<td style="padding: 16px">Nothing open</td>
+<td style="padding: 16px">None</td>
+<td style="padding: 16px 0 16px 16px">1 Dec · email</td>
+</tr>
+</tbody>
+</table>
+</div>
+<p style="margin: 0; font-size: 12px; color: #737373">Each count opens that client's items, filtered. Deadlines come from firm/deadlines.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":820}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>
