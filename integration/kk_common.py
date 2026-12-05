@@ -24,8 +24,8 @@ TRANSCRIPT_SOURCES = {"elevenlabs", "organiser_file", "none"}
 
 
 def load_env(path: Path | None = None) -> None:
-    """Load KEY=VALUE lines from integration/.env into os.environ (real env vars win)."""
-    path = path or INTEG_ROOT / ".env"
+    """Load KEY=VALUE lines from the repo's single .env into os.environ (real env vars win)."""
+    path = path or PACK_ROOT / ".env"
     if not path.exists():
         return
     for raw in path.read_text(encoding="utf-8").splitlines():

@@ -9,7 +9,7 @@ type Loaded =
   | { kind: "csv"; rows: string[][] }
   | { kind: "bankjson"; rows: string[][] }
   | { kind: "text"; lines: string[] }
-  | { kind: "pdf" | "image" }
+  | { kind: "pdf" | "image" | "audio" }
   | { kind: "missing" };
 
 function parseCsv(text: string): string[][] {
@@ -56,7 +56,8 @@ export function SourceView() {
 export function SourceBody({ file, locator, compact }: { file: string; locator: string; compact?: boolean }) {
   const url = `/api/source?file=${encodeURIComponent(file)}`;
   const ext = file.split(".").pop()?.toLowerCase();
-  const mediaKind = ext === "pdf" ? "pdf" : ext === "jpg" || ext === "jpeg" || ext === "png" ? "image" : null;
+  const mediaKind = ext === "pdf" ? "pdf" : ext === "jpg" || ext === "jpeg" || ext === "png" ? "image"
+    : ext === "ogg" || ext === "opus" || ext === "mp3" ? "audio" : null;
   const [fetched, setData] = useState<Loaded | null>(null);
   const data: Loaded | null = mediaKind ? { kind: mediaKind } : fetched;
   const hlRef = useRef<HTMLElement | null>(null);
@@ -101,6 +102,7 @@ export function SourceBody({ file, locator, compact }: { file: string; locator: 
         {!data && <div className="meta">Loading…</div>}
         {data?.kind === "missing" && <div className="meta">File not found.</div>}
         {data?.kind === "pdf" && <iframe src={url} title={file} style={{ width: "100%", height: compact ? "calc(100vh - 140px)" : "80vh", border: "1px solid var(--line)" }} />}
+        {data?.kind === "audio" && <audio controls src={url} style={{ width: "100%" }} />}
         {data?.kind === "image" && (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={url} alt={file} style={{ maxWidth: "100%", border: "1px solid var(--line)" }} />

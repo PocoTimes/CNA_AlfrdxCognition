@@ -3,13 +3,12 @@
 
     python integration/replay/replay_pack.py --dry-run
     python integration/replay/replay_pack.py --target agent [--reset] [--no-stt]
-    python integration/replay/replay_pack.py --target n8n
 
 Reads (never modifies) the iPhone WhatsApp export, the voice note, its organiser
 transcript and the bank CSV. Builds one message record per chat message sent after
 Fiona's question of 28/11/2026 10:15:00, each with source.file + source.line, and
-sends it to the agent's /reply (or to n8n workflow B's webhook, which forwards it
-to the same /reply step as live Telegram messages).
+sends it to the stub agent's /reply (legacy contract.md; the real agent in chase/ reads
+this-week/hughes directly).
 Standard library only.
 """
 
@@ -98,14 +97,14 @@ def build_records(after: datetime, client: str, use_stt: bool) -> list[dict]:
 def main() -> int:
     load_env()
     ap = argparse.ArgumentParser(description="Replay this-week/hughes through the Chase pipeline")
-    ap.add_argument("--target", choices=["agent", "n8n"], help="where to send records")
+    ap.add_argument("--target", choices=["agent"], help="where to send records")
     ap.add_argument("--dry-run", action="store_true", help="print + validate records, send nothing")
     ap.add_argument("--after", default="2026-11-28T10:15:00", help="replay messages strictly after this time")
     ap.add_argument("--no-stt", action="store_true", help="don't call ElevenLabs; use the organiser transcript (labelled)")
     ap.add_argument("--reset", action="store_true", help="POST /reset to the stub agent first (stub only)")
     args = ap.parse_args()
     if not args.dry_run and not args.target:
-        ap.error("give --dry-run or --target agent|n8n")
+        ap.error("give --dry-run or --target agent")
 
     records = build_records(datetime.fromisoformat(args.after), "hughes", use_stt=not args.no_stt)
     bad = 0
@@ -127,14 +126,7 @@ def main() -> int:
         http_json("POST", f"{agent}/reset", {})
         log(TAG, "agent store reset")
     for rec in records:
-        if args.target == "agent":
-            resp = http_json("POST", f"{agent}/reply", rec)
-        else:
-            url = env("N8N_REPLAY_WEBHOOK_URL")
-            if not url:
-                log(TAG, "N8N_REPLAY_WEBHOOK_URL is not set")
-                return 2
-            resp = http_json("POST", url, rec)
+        resp = http_json("POST", f"{agent}/reply", rec)
         log(TAG, f"sent {rec['id']} ({rec['channel']}, line {rec['source']['line']})")
         print(json.dumps({"record": rec["id"], "response": resp}, ensure_ascii=False, indent=2))
 

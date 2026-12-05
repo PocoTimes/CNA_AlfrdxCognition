@@ -122,8 +122,8 @@ def detect(ctx: dict) -> list[dict]:
                      for c in cis_docs if _surnames(cust) & _surnames(c["contractor"])]
         items.append({"id": f"cis:{'-'.join(sorted(_surnames(cust)))}:{month_end}", "kind": "missing_cis_statement",
                       "title": f"Missing CIS statement: {cust}, month to {month_end:%d %b %Y}",
-                      "question": f"Could you get {cust}'s CIS statement for the month to {month_end:%-d %B}? "
-                                  f"It covers their payment on {pairs[0][1]['date']:%-d %B} ({', '.join(i['number'] for i, _ in pairs)}).",
+                      "question": f"Could you get {cust}'s CIS statement for the month to {month_end.day} {month_end:%B}? "
+                                  f"It covers their payment on {pairs[0][1]['date'].day} {pairs[0][1]['date']:%B} ({', '.join(i['number'] for i, _ in pairs)}).",
                       "amount": round(sum(b["amount"] for _, b in pairs), 2), "date": str(month_end + timedelta(days=14)),
                       "ask": "client", "evidence": evidence,
                       "match_terms": list(_surnames(cust)) + ["cis", "statement"]})
@@ -174,7 +174,7 @@ def detect(ctx: dict) -> list[dict]:
         if rec is None:
             items.append({"id": f"receipt:{b['id']}", "kind": "missing_receipt", "ask": "client",
                           "title": f"No receipt for £{amt:,.2f} at {merchant.title()} on {b['date']:%d %b}",
-                          "question": f"£{amt:,.2f} at {merchant.title()} on {b['date']:%-d %B}: could you send the receipt?",
+                          "question": f"£{amt:,.2f} at {merchant.title()} on {b['date'].day} {b['date']:%B}: could you send the receipt?",
                           "amount": amt, "date": str(b["date"]), "evidence": [_ev(b["source"], "bank line with no receipt")],
                           "match_terms": [merchant.split()[0].lower(), f"{amt:.2f}"]})
             continue
@@ -184,7 +184,7 @@ def detect(ctx: dict) -> list[dict]:
                 and len(card_by_merchant.get(merchant, [])) >= 3 and amt >= 2 * typical):
             items.append({"id": f"purpose:{b['id']}", "kind": "unclear_purpose", "ask": "client",
                           "title": f"£{amt:,.2f} at {merchant.title()} on {b['date']:%d %b}: which job?",
-                          "question": f"£{amt:,.2f} at {merchant.title()} on {b['date']:%-d %B}: what was it for?",
+                          "question": f"£{amt:,.2f} at {merchant.title()} on {b['date'].day} {b['date']:%B}: what was it for?",
                           "amount": amt, "date": str(b["date"]),
                           "evidence": [_ev(b["source"], f"about {amt / typical:.1f}x your usual £{typical:,.2f} spend here"),
                                        _ev(rec["source"], "receipt has no job reference")],

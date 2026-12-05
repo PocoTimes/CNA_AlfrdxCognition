@@ -2,7 +2,7 @@
 """STUB AGENT for the Chase route. NOT the real agent.
 
 Implements the contract in integration/contract.md with keyword rules, so the
-integration (Telegram, n8n, STT, replay, store) can be tested end to end before
+integration (STT, replay, store) can be tested end to end before
 the real agent exists. The real agent replaces this by changing AGENT_URL.
 
     python integration/stub_agent/server.py [--port 8000] [--reset]

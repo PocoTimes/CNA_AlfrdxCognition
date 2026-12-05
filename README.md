@@ -21,7 +21,50 @@ Needs Node 20+ and Python 3.10+. Nothing else to install. For the Ask tab and mo
 |---|---|
 | [chase/](chase/README.md) | The agent: `detect`, `reply`, `phish`, `verify`, plus `ask_server.py` for questions. Python standard library; Gemini optional |
 | [frontend/](frontend/README.md) | Review UI: items with evidence, activity trace, editable draft and approval, Fiona's decisions, source viewer |
-| [integration/](integration/README.md) | Channel layer: Telegram in and out via n8n, ElevenLabs speech-to-text, replay of the pack's real replies |
+| [n8n/](n8n/chase_workflow.json) | The chase loop in n8n: approved message in, an AI Agent on Gemini plays Sam, his reply goes back to the app |
+| [integration/](integration/README.md) | ElevenLabs speech-to-text and where n8n replies are saved |
+
+## n8n: chase loop with a simulated client
+
+Fiona approves every message in the app. n8n delivers it to "Sam", who is played by an **AI Agent on Google Gemini**,
+grounded only on facts from the data pack, and **voiced by ElevenLabs**. Like a real client he sometimes sends the
+document, sometimes asks a question back, sometimes stalls. His voice note comes back into the app, which transcribes
+it with **ElevenLabs speech-to-text** exactly as it would a real client's. Fiona reads it, and the real agent
+(`chase/run.py reply`) processes it when she clicks **Read Sam's reply**. The follow-up then waits for her approval again.
+
+```
+App "Approve and send" ─► n8n webhook ─► pick reaction ─► AI Agent (Gemini) writes Sam's reply
+   ─► ElevenLabs text-to-speech (voice note) ─► POST app /api/reply ─► 200 + reply
+App /api/reply ─► ElevenLabs speech-to-text ─► transcripts/ ─► Fiona reviews ─► chase/run.py reply
+```
+
+**1. One env file.** `cp .env.example .env` at the repo root and fill in `GEMINI_API_KEY` and `ELEVENLABS_API_KEY`.
+`.env` is git-ignored; the app, n8n and the scripts all read it. Without `ELEVENLABS_API_KEY`, Sam replies in text.
+Without `N8N_WEBHOOK_URL`, sending stays mocked and the app reads the pack's real reply in `this-week/hughes`.
+
+**2. Run locally** (two terminals, repo root). n8n needs **Node 24**: it doesn't install on Node 26 yet. If `node -v` shows
+another version, use nvm / nvm-windows, or point `N8N_BIN` at an n8n installed under Node 24.
+```bash
+node n8n/start.mjs                  # imports + activates n8n/chase_workflow.json; n8n on http://localhost:5678
+cd frontend && npm run dev          # the app on http://localhost:3000
+```
+`start.mjs` passes the keys to n8n's credentials via `CREDENTIALS_OVERWRITE_DATA`, so they are never stored in the
+workflow or in n8n. Open http://localhost:5678 once to create the local owner account and watch executions.
+
+**Import by hand instead** (any n8n): *Workflows → Import from file →* `n8n/chase_workflow.json`. Give **Google Gemini Chat
+Model** a Gemini credential and **Voice Sam (ElevenLabs)** a *Header Auth* credential (name `xi-api-key`, value = your key),
+then publish. Replies go to `http://localhost:3000/api/reply`; set `CHASE_APP_URL` if the app runs elsewhere.
+
+**Steer Sam for a take:** append `?behaviour=answers`, `asks_question` or `stalls` to `N8N_WEBHOOK_URL` (default: random).
+
+**3. The 2-minute demo**
+1. *Reset demo* (top right) → **Run chase agent**: Sam's gaps appear with file and row evidence, plus one item only Fiona can settle.
+2. **Review draft → Approve and send.** Show n8n's execution: webhook → reaction → AI Agent on Gemini → ElevenLabs voice → reply posted back.
+   Say: *in production this is WhatsApp; here Gemini plays Sam, ElevenLabs gives him a voice, and every message is labelled simulated.*
+3. The app shows **Sam replied**: play his voice note, read what speech-to-text heard. Then **Read Sam's reply**: the agent
+   clears what the records now prove (e.g. Brixmoor via the bank file's rows) and sends doubts to Fiona.
+4. The **follow-up** asks only what's still open and waits for approval. Approve it, and Sam replies again. If he stalls, the chase continues.
+5. **Decisions**: Fiona's queue, including fraud holds found in the pack's emails.
 
 ## Five-minute start (data pack)
 
@@ -49,7 +92,8 @@ keane-keith-pack/
   README.md                 This file
   chase/                    Our chase agent (see above)
   frontend/                 Our review UI
-  integration/              Our Telegram / n8n / ElevenLabs layer
+  n8n/                      Our n8n chase workflow
+  integration/              Our ElevenLabs layer and n8n reply inbox
   HANDBOOK.md               Participant brief
   GLOSSARY.md               UK accounting and tax glossary
   DATA_DICTIONARY.md        Format specifications, encodings and quirks

@@ -20,7 +20,11 @@ const SNAPSHOT_NAME = ".state_chase_internal.json";
 const STORE = path.join(STATE_DIR, "store.json");
 const TRACE_LOG = path.join(STATE_DIR, "trace.jsonl");
 const CLIENT = "hughes";
-const INBOX = path.join(PACK, "this-week", CLIENT);
+// Where the client's reply is read from. With n8n, Sam's replies arrive at POST /api/reply and are saved in
+// LIVE_INBOX (never inside the pack's own folders). Mocked send: the pack's real reply in this-week/<client>.
+const LIVE_INBOX_ROOT = path.join(PACK, "integration", "inbox");
+export const LIVE_INBOX = path.resolve(PACK, process.env.INBOX_DIR ?? path.join("integration", "inbox", "simulated", CLIENT));
+const INBOX = process.env.N8N_WEBHOOK_URL ? LIVE_INBOX : path.join(PACK, "this-week", CLIENT);
 const PYTHON = process.env.PYTHON ?? "python3";
 const REVIEWER = "Tom";
 
@@ -242,14 +246,137 @@ async function inboxSummary(): Promise<AppState["inbox"]> {
   const out: AppState["inbox"] = [];
   try {
     for (const f of await listFiles(INBOX)) {
-      const rel = path.relative(PACK, f);
+      const rel = path.relative(PACK, f).split(path.sep).join("/"); // forward slashes on Windows too
       if (rel.includes("/transcripts/") && f.endsWith(".txt")) out.push({ kind: "Voice note", file: rel });
       else if (rel.includes("/bank/") && f.endsWith(".csv")) out.push({ kind: "Bank statement", file: rel });
+      else if (rel.endsWith("/_chat.txt")) out.push({ kind: "Messages", file: rel, ...(await latestClientMessage(f)) });
     }
   } catch {
     /* no inbox yet */
   }
   return out;
+}
+
+// ---------------------------------------------------------------- client replies arriving from n8n
+// Saved in the pack's own layout (iPhone WhatsApp export + bank/ + transcripts/), so `run.py reply` reads them
+// exactly like this-week/<client>. Written without the action lock on purpose: n8n posts the reply while the
+// "Approve and send" action is still waiting for n8n, so taking the lock here would deadlock.
+const CHAT_FILE = () => path.join(LIVE_INBOX, "whatsapp", "WhatsApp Chat - Sam Hughes", "_chat.txt");
+const REPLY_LOG = () => path.join(LIVE_INBOX, "..", "_log.jsonl");
+// Files a reply may attach, by token: a whitelist, so a webhook can never make the app copy arbitrary files.
+const ATTACHMENTS: Record<string, string> = {
+  bank_statement: "this-week/hughes/bank/Statement_2026-09-01_2026-11-30.csv",
+};
+
+const chatStamp = (d = new Date()) => {
+  const p = (n: number) => String(n).padStart(2, "0");
+  return `[${p(d.getDate())}/${p(d.getMonth() + 1)}/${d.getFullYear()}, ${p(d.getHours())}:${p(d.getMinutes())}:${p(d.getSeconds())}]`;
+};
+
+function assertLiveInbox() {
+  if (!LIVE_INBOX.startsWith(LIVE_INBOX_ROOT + path.sep)) throw new Error("INBOX_DIR must be inside integration/inbox/.");
+}
+
+/** ElevenLabs speech-to-text: what the app "hears" in a voice note, exactly as it would for a real client. */
+async function transcribe(file: string): Promise<{ text: string | null; note: string }> {
+  const key = process.env.ELEVENLABS_API_KEY;
+  if (!key) return { text: null, note: "ELEVENLABS_API_KEY not set" };
+  try {
+    const form = new FormData();
+    form.append("model_id", process.env.ELEVENLABS_STT_MODEL ?? "scribe_v2");
+    form.append("file", new Blob([new Uint8Array(await fs.readFile(file))], { type: "audio/ogg" }), path.basename(file));
+    const r = await fetch("https://api.elevenlabs.io/v1/speech-to-text", { method: "POST", headers: { "xi-api-key": key }, body: form });
+    if (!r.ok) return { text: null, note: `ElevenLabs STT HTTP ${r.status}: ${(await r.text()).slice(0, 200)}` };
+    const text = String((await r.json()).text ?? "").trim();
+    return { text: text || null, note: "ElevenLabs speech-to-text" };
+  } catch (e) {
+    return { text: null, note: `ElevenLabs STT failed: ${e instanceof Error ? e.message : e}` };
+  }
+}
+
+export async function saveClientReply(r: {
+  client?: string; from?: string; text?: string; attachments?: string[]; staged?: boolean; via?: string;
+  audio_base64?: string; audio_name?: string; // a voice note (e.g. Sam voiced by ElevenLabs text-to-speech in n8n)
+}) {
+  assertLiveInbox();
+  if ((r.client ?? CLIENT) !== CLIENT) throw new Error(`Unknown client: ${r.client}`);
+  let text = (r.text ?? "").replace(/\s*\n\s*/g, " ").trim(); // run.py reads one line per message
+  const attachments = r.attachments ?? [];
+  if (!text && !attachments.length && !r.audio_base64) throw new Error("Empty reply.");
+  const unknown = attachments.filter((a) => !(a in ATTACHMENTS));
+  if (unknown.length) throw new Error(`Unknown attachment: ${unknown.join(", ")}`);
+
+  const sender = "Sam Hughes";
+  const chat = CHAT_FILE();
+  await fs.mkdir(path.dirname(chat), { recursive: true });
+  const saved: string[] = [];
+  for (const token of attachments) {
+    const src = path.join(PACK, ATTACHMENTS[token]);
+    const dest = path.join(LIVE_INBOX, "bank", path.basename(src));
+    await fs.mkdir(path.dirname(dest), { recursive: true });
+    await fs.copyFile(src, dest); // a copy: the pack file is never touched
+    await fs.appendFile(chat, `‎${chatStamp()} ${sender}: ‎<attached: ${path.basename(dest)}>\n`, "utf8");
+    saved.push(path.relative(PACK, dest).split(path.sep).join("/"));
+  }
+  // Voice note: save the audio like a WhatsApp export does, then transcribe it into transcripts/<stem>.txt, which is
+  // where run.py and the UI read voice notes. The words that went into the voice note are only kept in the log.
+  let heard: string | null = null;
+  let sttNote: string | null = null;
+  if (r.audio_base64) {
+    const d = new Date();
+    const stem = `AUDIO-${d.toISOString().slice(0, 19).replace(/[-:T]/g, "")}`;
+    const ext = path.extname(r.audio_name ?? "") || ".ogg";
+    const audio = path.join(path.dirname(chat), `${stem}${ext}`);
+    await fs.writeFile(audio, Buffer.from(r.audio_base64, "base64"));
+    await fs.appendFile(chat, `‎${chatStamp(d)} ${sender}: ‎<attached: ${path.basename(audio)}>\n`, "utf8");
+    saved.push(path.relative(PACK, audio).split(path.sep).join("/"));
+    const stt = await transcribe(audio);
+    sttNote = stt.note;
+    if (stt.text) {
+      heard = stt.text;
+      const tfile = path.join(LIVE_INBOX, "transcripts", `${stem}.txt`);
+      await fs.mkdir(path.dirname(tfile), { recursive: true });
+      await fs.writeFile(tfile, stt.text, "utf8");
+      saved.push(path.relative(PACK, tfile).split(path.sep).join("/"));
+      text = ""; // the agent reads the transcript; don't also file the words as a typed message
+    }
+    // No transcript: Sam's words are filed as a typed message instead (sttNote says why), never as a fake transcript.
+  }
+  if (text) {
+    await fs.appendFile(chat, `${chatStamp()} ${sender}: ${text}\n`, "utf8");
+    saved.push(path.relative(PACK, chat).split(path.sep).join("/"));
+  }
+  const entry = {
+    at: now(), client: CLIENT, from: r.from ?? sender, text: r.text ?? "", heard, stt: sttNote, attachments,
+    voice: !!r.audio_base64, staged: r.staged ?? true, via: r.via ?? null, saved,
+  };
+  await fs.appendFile(REPLY_LOG(), JSON.stringify(entry) + "\n", "utf8");
+  return entry;
+}
+
+/** Sam's latest message and how it arrived, so Fiona reads it before running the agent on it. For a voice note
+ *  this is what speech-to-text heard (or, if it couldn't run, the typed fallback and why). */
+async function latestClientMessage(chat: string): Promise<{ text?: string; via?: string }> {
+  try {
+    const log = (await fs.readFile(REPLY_LOG(), "utf8")).trim().split("\n");
+    const last = JSON.parse(log.at(-1) ?? "{}");
+    const how = [
+      last.voice ? (last.heard ? "voice note, transcribed by ElevenLabs" : `voice note, not transcribed (${last.stt})`) : null,
+      last.via, last.staged ? "simulated" : null,
+    ].filter(Boolean).join(" · ");
+    return { text: last.heard ?? last.text ?? undefined, via: how || undefined };
+  } catch {
+    // no log (e.g. a reply folder filled by hand): fall back to the last line in the chat export
+    const lines = (await fs.readFile(chat, "utf8")).split("\n").filter((l) => /^\[[^\]]+\] Sam Hughes: [^‎]/.test(l));
+    return { text: lines.at(-1)?.replace(/^\[[^\]]+\] Sam Hughes: /, "").trim() };
+  }
+}
+
+/** A new run starts a new conversation: old replies must not leak into it. Only ever deletes integration/inbox/. */
+async function clearLiveInbox() {
+  if (!process.env.N8N_WEBHOOK_URL || !LIVE_INBOX.startsWith(LIVE_INBOX_ROOT + path.sep)) return;
+  await fs.rm(LIVE_INBOX, { recursive: true, force: true });
+  await fs.rm(REPLY_LOG(), { force: true });
 }
 
 // ---------------------------------------------------------------- actions
@@ -258,6 +385,7 @@ export function detect() {
     const prev = await loadStore();
     const s: Store = { ...emptyStore(), run: prev.run + 1 };
     await fs.rm(OUT, { recursive: true, force: true });
+    await clearLiveInbox();
     await fs.mkdir(OUT, { recursive: true });
 
     const clientDir = path.join(PACK, "clients", CLIENT);
@@ -353,7 +481,8 @@ export function approve(draftId: string, text?: string) {
       detail: via === "n8n" ? `${p.channel} via n8n webhook` : `${p.channel} · mocked, nothing left this machine`,
     });
     for (const id of p.itemIds) addHistory(s, id, `${s.stage === "after_reply" ? "followed up" : "asked"} on ${p.channel} (approved by ${REVIEWER})`, at);
-    if (s.stage === "chase") s.stage = "sent";
+    // Via n8n, Sam answers every message (follow-ups too), so go back to "sent" and offer to read the new reply.
+    if (s.stage === "chase" || via === "n8n") s.stage = "sent";
     s.pending = null;
     await saveStore(s);
   });
@@ -509,6 +638,7 @@ export function verifyHold(id: string, outcome: string, note: string) {
 export function reset() {
   return exclusive(async () => {
     await fs.rm(STATE_DIR, { recursive: true, force: true });
+    await clearLiveInbox();
   });
 }
 

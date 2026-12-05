@@ -29,7 +29,7 @@ def load_state(client: str) -> tuple[list[dict], list[dict]]:
     for name in ("open_items.json", "open_items_after_reply.json", "open_items_chase.json"):
         p = OUT / name
         if p.exists():
-            s = json.loads(p.read_text())
+            s = json.loads(p.read_text(encoding="utf-8"))
             if s.get("client") in (client, None):
                 return s.get("items", []), s.get("holds", [])
     return [], []

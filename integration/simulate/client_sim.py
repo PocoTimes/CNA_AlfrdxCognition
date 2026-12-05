@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """SIMULATED client: Gemini plays Sam Hughes (or a fake "Brixmoor") and replies to the chase.
 
-Replaces the live Telegram phone for the demo. Every message it produces is labelled
+Talks to the legacy stub agent (contract.md). Every message it produces is labelled
 `staged: true` and logged as "[SIMULATED by Gemini]": it is never presented as real.
 
     python integration/simulate/client_sim.py                    # Gemini plays Sam, up to 4 turns
@@ -72,7 +72,7 @@ REPLY_SCHEMA = {
 def gemini_reply(system: str, history: list[dict]) -> dict:
     key = env("GEMINI_API_KEY")
     if not key:
-        raise RuntimeError("GEMINI_API_KEY not set in integration/.env (or use --human)")
+        raise RuntimeError("GEMINI_API_KEY not set in .env (or use --human)")
     model = env("GEMINI_MODEL", "gemini-3.5-flash-lite")
     body = {
         "systemInstruction": {"parts": [{"text": system}]},

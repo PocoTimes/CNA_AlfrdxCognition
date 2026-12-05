@@ -1,40 +1,25 @@
-# Integration layer: Chase agent for Hughes Build & Renovate
+# Integration layer
 
-Gets the firm's chase **out** to the client and replies **back in** (text, voice note, file), transcribes
-voice with ElevenLabs, keeps the open-items store, notifies Fiona about anything doubtful, and replays the pack's
-real replies end to end. Accounting logic lives in the agent; until it exists, `stub_agent/` stands in for it.
+The chase loop with n8n is described in the root [README](../README.md#n8n-chase-loop-with-a-simulated-client):
+the app's "Approve and send" posts to an n8n workflow ([n8n/chase_workflow.json](../n8n/chase_workflow.json)), an AI Agent
+on Gemini plays Sam, and his reply comes back to the app's `POST /api/reply`, where Fiona reviews it before
+`chase/run.py reply` reads it.
 
-The full brief is [BRIEF.md](BRIEF.md).
-
-**Demo client: Gemini.** Instead of a real phone, `simulate/client_sim.py` has Gemini play Sam (or a fake
-"Brixmoor" for the phish), grounded only on facts from the pack. Every simulated message is `staged: true`.
-The Telegram + n8n path below is kept as an **optional** live channel and is not needed for the demo. The setup and demo steps are in [RUNBOOK.md](RUNBOOK.md), and the agent API is in [contract.md](contract.md).
-
-```
-           n8n Cloud (Telegram in/out)              laptop (via cloudflared)
- A  Manual ─► HTTP /chase ──────────────────────► gateway ─► agent POST /compose
-            ◄─ replies[] ─► Telegram send ◄───────┘
- B  Telegram trigger ─► HTTP /telegram ─────────► gateway: chat-id allowlist ─► save update+media to inbox/
-                                                   ─► voice: ElevenLabs STT ─► message record ─► agent POST /reply
-            ◄─ replies[] (follow-up to client, escalations to Fiona) ─► Telegram send
- C  replay_pack.py ─► B's webhook ─► HTTP /record ─► gateway ─► agent POST /reply   (or --target agent directly)
-```
+What lives here:
 
 | Path | What |
 |---|---|
-| `contract.md` | Agent API: `/compose`, `/reply`, `/items`, `/health`, with JSON examples |
-| `stub_agent/server.py` | **Stub** agent with keyword rules. Owns `store/open_items.json` (the only writer) |
-| `simulate/client_sim.py` | **Gemini plays the client** (`--persona sam` or `phish`; `--human` to type replies yourself). All messages `staged: true` |
-| `gateway/server.py` | *(optional)* Telegram ⇄ agent bridge (`serve` for n8n; `poll` and `chase` as a no-n8n fallback) |
-| `transcribe/stt.py` | ElevenLabs STT for a local `.opus`, with a similarity check against the organiser transcript |
-| `replay/replay_pack.py` | Parses `this-week/hughes/` WhatsApp export → message records → agent or n8n |
-| `n8n/A_send_chase.json`, `n8n/B_receive_reply.json` | *(optional)* n8n exports, credentials stripped |
-| `store/open_items.seed.json` | Store schema + seed (3 real questions with file/line evidence) |
-| `kk_common.py` | Shared helpers: `.env` loading, schema validation, HTTP |
-| `.env.example` | Every config name, no values |
+| [transcribe/stt.py](transcribe/stt.py) | ElevenLabs speech-to-text for a voice note, with a similarity check against the organiser transcript |
+| [kk_common.py](kk_common.py) | `.env` loading, HTTP, message-schema validation |
+| `inbox/` (git-ignored) | Replies saved by the app's `/api/reply`, in the pack's own layout (`whatsapp/.../_chat.txt`, `bank/`) plus `_log.jsonl` (who sent what, via what, `staged`) |
+| [BRIEF.md](BRIEF.md) | The original integration brief |
 
-Rules we follow: pack files are read only, and we write only inside `integration/`. Every update carries its source
-file + line/row. Answers are verbatim excerpts, never invented figures. Staged demo input is tagged `#staged` →
-`staged: true`. Organiser transcripts are labelled `transcript_source: organiser_file`. Secrets go only in `.env` and n8n credentials.
+## Changes made outside `integration/` (for teammates)
+- **chase/** (Windows): `detect` crashed on Windows. The causes: file reads without `encoding="utf-8"` (cp1252 misread "£"), the
+  `%-d` date format (Linux/Mac only), printing "✓" to a cp1252 console, and `\` in output paths. All fixed. On Windows the
+  output now matches the committed Mac output exactly (same items, statuses and evidence), and nothing changes on Mac.
+- **frontend/**: `POST /api/reply` (replies from n8n), the inbox notice shows Sam's latest words and how they arrived,
+  forward-slash paths (the notice was empty on Windows), and the source viewer also serves `integration/inbox/`.
 
-*WhatsApp in production; for today's demo the client is simulated by Gemini, and says so.*
+## Legacy (from before the real agent existed; not used by the app)
+`stub_agent/`, `contract.md`, `store/`, `replay/`, `simulate/`: a keyword-rule stand-in for the agent and its tools.
