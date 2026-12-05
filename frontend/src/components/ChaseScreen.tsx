@@ -297,6 +297,7 @@ function NextBar({ state, busy, fionaCount, onReviewDraft, onReadReply, onRun }:
             <SourceLink key={f.file} src={{ file: f.file, locator: "file" }} className="chip">{f.kind}</SourceLink>
           ))}
         </span>
+        <VoicePlayer state={state} />
         {state.inbox.filter((f) => f.text).map((f) => (
           <span key={f.file} style={{ display: "block", marginTop: 6 }}>
             &ldquo;{f.text}&rdquo;{f.via && <span className="muted"> · {f.via}</span>}
@@ -439,6 +440,13 @@ function ReplyBanner({ state, busy, onRerun }: { state: AppState; busy: boolean;
   );
 }
 
+/** Sam's voice note itself, playable in place (Ogg Opus, as WhatsApp and ElevenLabs send it). */
+function VoicePlayer({ state }: { state: AppState }) {
+  const audio = state.inbox.find((f) => f.kind === "Listen");
+  if (!audio) return null;
+  return <audio className="voice" controls preload="metadata" src={`/api/source?file=${encodeURIComponent(audio.file)}`} />;
+}
+
 function ReplyView({ state, onPick }: { state: AppState; onPick: (id: string) => void }) {
   const r = state.reply!;
   const t = r.transcript;
@@ -449,6 +457,7 @@ function ReplyView({ state, onPick }: { state: AppState; onPick: (id: string) =>
       <div>
         <div className="kicker">REPLY</div>
         <h2>Voice note from Sam</h2>
+        <VoicePlayer state={state} />
         {t && <div className="subhead"><SourceLink src={{ file: t.file, locator: "voice note transcript" }}>transcript</SourceLink> · each line shows the item it changed</div>}
       </div>
       {t ? (

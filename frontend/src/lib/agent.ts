@@ -250,6 +250,7 @@ async function inboxSummary(): Promise<AppState["inbox"]> {
     for (const f of await listFiles(INBOX)) {
       const rel = path.relative(PACK, f).split(path.sep).join("/"); // forward slashes on Windows too
       if (rel.includes("/transcripts/") && f.endsWith(".txt")) out.push({ kind: "Voice note", file: rel });
+      else if (/\.(ogg|opus|mp3)$/i.test(f)) out.push({ kind: "Listen", file: rel }); // the voice note itself, plays in the drawer
       else if (rel.includes("/bank/") && f.endsWith(".csv")) out.push({ kind: "Bank statement", file: rel });
       else if (rel.endsWith("/_chat.txt")) out.push({ kind: "Messages", file: rel, ...(await latestClientMessage(f)) });
     }
