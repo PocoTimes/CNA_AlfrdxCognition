@@ -18,12 +18,13 @@ echo 'GEMINI_API_KEY=…' >> .env.local                            # optional: r
 ```
 
 ## Demo path
-1. **Run chase agent**: runs `run.py detect` and then the email fraud scan (`run.py phish`). Items fill the list, and every step shows in the Activity trace, marked code, model or human, with file and row links.
+1. **Run chase agent**: runs `run.py detect` and then the email fraud scan (`run.py phish`). Items fill the list, and every step lands in the Activity trace one by one, marked code, model or human, with file and row links.
 2. **Review draft**: the message to Sam is editable (⌘S saves, Esc discards, "revert" restores the agent's text). **Approve and send**: nothing goes out without it. Mocked unless `N8N_WEBHOOK_URL` is set (then it POSTs `{client, channel, to, text, items}`).
 3. **Read Sam's reply**: runs `run.py reply` on `this-week/hughes` (voice note + bank CSV). Transcript lines are tagged with the item they changed, and a follow-up draft (open items only) waits for approval.
-4. **Re-run on same files** (link in the reply banner): the agent reads the same files again and shows `0 new items, 0 duplicates`.
-5. **Hand to Fiona** (Decisions): payment requests held as possible fraud come first (look-alike domains, fake HMRC refund); releasing one calls `run.py verify`. Then items only she can settle (30% CIS rate, second bank account), logged to `.agent-state/decisions.jsonl`.
-6. **Ask** tab: questions about Sam's records, answered from this run's items and holds, each answer linking its sources. It can't send or change anything.
+4. **Email fraud check** (last row in the item list): how many emails were scanned and from where, the six checks run on every email (look-alike sender, fake official sender, money action, bank details mismatch, link to another domain, pressure wording) with how many each caught, and every held email with the agent's reasons and links to the email and the genuine invoice on file.
+5. **Re-run on same files** (link in the reply banner): the agent reads the same files again and shows `0 new items, 0 duplicates`.
+6. **Hand to Fiona** (Decisions): payment requests held as possible fraud come first (look-alike domains, fake HMRC refund); releasing one calls `run.py verify`. Then items only she can settle (30% CIS rate, second bank account), logged to `.agent-state/decisions.jsonl`.
+7. **Ask** tab: questions about Sam's records, answered from this run's items and holds, each answer linking its sources. It can't send or change anything.
 
 The fraud scan checks all 337 emails in the pack (PDF text is cached in `chase/pdf_cache/`, so nothing to install). If it ever fails, detection still works and the trace says the scan was skipped and why.
 

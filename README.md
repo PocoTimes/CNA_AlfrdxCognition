@@ -20,7 +20,7 @@ Needs Node 20+ and Python 3.10+. Nothing else to install. For the Ask tab and mo
 | Folder | What |
 |---|---|
 | [chase/](chase/README.md) | The agent: `detect`, `reply`, `phish`, `verify`, plus `ask_server.py` for questions. Python standard library; Gemini optional |
-| [frontend/](frontend/README.md) | Review UI: items with evidence, activity trace, editable draft and approval, Fiona's decisions, source viewer |
+| [frontend/](frontend/README.md) | Review UI: items with evidence, live activity trace, editable draft and approval, email fraud check, Fiona's decisions, Ask, source viewer |
 | [integration/](integration/README.md) | Channel layer: Telegram in and out via n8n, ElevenLabs speech-to-text, replay of the pack's real replies |
 
 ## Five-minute start (data pack)
