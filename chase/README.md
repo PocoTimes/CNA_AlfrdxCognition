@@ -1,0 +1,75 @@
+# Chase agent – Hughes Build & Renovate
+
+Finds what's missing in a client's records, asks for it in one short message, then reads the reply and
+updates every item, with evidence pointing back to the exact row, page or image.
+
+Python 3.10+, standard library only. Needs `pdftotext` (poppler) and `tesseract` for receipt photos.
+- Mac: `brew install poppler tesseract`
+- Windows: install poppler + Tesseract and add both to PATH
+
+## Run
+
+```bash
+PACK=path/to/CNA_AlfrdxCognition-abdullah
+
+# 1. Find the gaps and draft the WhatsApp message
+python run.py detect --pack $PACK
+
+# 2. Sam replies (voice note + bank file in this-week/) -> update items, draft follow-up
+python run.py reply --pack $PACK --inbox $PACK/this-week/hughes
+```
+
+The first run OCRs about 45 receipt photos (around 15 s). After that, results are cached in `.ocr_cache/`.
+
+Optional: `export GEMINI_API_KEY=...` (free from aistudio.google.com) lets an LLM map free-text replies to
+items and polish the message. Without the key, rules do everything, so the demo can't break on a bad API call.
+
+## What it finds (Hughes, Sep–Nov 2026)
+
+| Item | How it's detected | Ask |
+|---|---|---|
+| Brixmoor payments stop after 18 Sep (5 invoices, £7,360) | Sales invoices with no bank credit; Brixmoor's own CIS statements say they *did* pay | Sam |
+| Calloway & Pike CIS statement, month to 5 Nov, missing | Payment on 23 Oct falls in that CIS month, statement due by 19 Nov, none on file | Sam |
+| £212.40 at Trademill on 14 Oct: which job? | 3.2× usual spend there, receipt (OCR) has no job ref | Sam |
+| Brixmoor deducting CIS at **30%**, Sam is registered at 20% | Rate read off the statement photo; also explains Sam's 3 Nov "why did one contractor pay me less?" | **Fiona** |
+
+These match the firm's own query list (`firm/query-lists/Query lists Nov 2026.xlsx`), and the agent also
+finds the 30% issue, which isn't on that list.
+
+After the reply:
+- **Brixmoor → resolved.** All 5 invoices are matched in the new Thameside CSV. That evidence is new, not just Sam's word.
+- **£212.40 → resolved.** Sam says "tiles and adhesive for the bathroom in Norbury". The receipt shows porcelain wall tiles and flex adhesive, and the Bennett Norbury bathroom job (HB-0423/0428) is on file.
+- **Calloway CIS → still open.** Sam didn't mention it, so the follow-up message asks again.
+- **New for Fiona:** a second business bank account that isn't in Sam's profile.
+
+## Output contract: `out/open_items.json`  (for the review queue + n8n)
+
+```jsonc
+{
+  "client": "hughes", "client_name": "...", "as_of": "2026-11-30",
+  "stage": "chase" | "after_reply",
+  "summary": {"open": 1, "needs_fiona": 2, "resolved": 2},
+  "message": {"channel": "WhatsApp", "to": "...", "text": "Hi Sam, ..."},
+  "items": [{
+    "id": "purpose:hug-bank-202610-0034",          // stable across runs
+    "kind": "unpaid_invoice | missing_cis_statement | unclear_purpose | missing_receipt | cis_rate | new_bank_account",
+    "ask": "client | fiona",
+    "status": "open | needs_fiona | resolved",
+    "title": "...", "question": "...", "amount": 212.4, "date": "2026-10-14",
+    "evidence": [{"file": "clients/hughes/...", "locator": "row 34", "excerpt": "...", "note": "why this matters"}],
+    "answer": {"text": "client's words", "source": {...}} | null,
+    "resolution": "what the agent checked" | null,
+    "new": true                                     // only on items raised by the reply
+  }]
+}
+```
+
+`out/open_items_chase.json` and `out/open_items_after_reply.json` keep both stages, so the UI can show the before and after.
+`out/message.txt` holds the message to send (n8n can post it to WhatsApp or email).
+
+## Files
+- `ingest.py`: readers (bank JSONL, Format A CSV, invoice PDFs, CIS statements, receipt OCR)
+- `detect.py`: the rules that raise open items
+- `reply.py`: reads replies (spoken amounts like "two hundred and twelve" included) and checks them against the records
+- `llm.py`: optional Gemini layer
+- `run.py`: CLI and JSON output
