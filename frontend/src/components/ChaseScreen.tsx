@@ -175,7 +175,7 @@ export function ChaseScreen() {
           ) : (
             <>
               <NextBar state={state} busy={busy} fionaCount={fionaCount} onReviewDraft={reviewDraft} onReadReply={readReply} onRun={runDetect} />
-              {state.reply && <ReplyBanner state={state} />}
+              {state.reply && <ReplyBanner state={state} busy={!!busy} onRerun={readReply} />}
               <div className="cols">
                 <section className="queue" aria-label="Items">
                   {state.reply ? (
@@ -402,7 +402,7 @@ function ItemDetail({ item }: { item: Item }) {
   );
 }
 
-function ReplyBanner({ state }: { state: AppState }) {
+function ReplyBanner({ state, busy, onRerun }: { state: AppState; busy: boolean; onRerun: () => void }) {
   const r = state.reply!;
   const c = r.counts;
   return (
@@ -416,6 +416,9 @@ function ReplyBanner({ state }: { state: AppState }) {
       {r.rerun && (
         <span className="num fadein" role="status" key={r.rerun.at}>Re-run on same files: {r.rerun.newItems} new items, {r.rerun.duplicates} duplicates</span>
       )}
+      <button className="linkbtn" disabled={busy} onClick={onRerun} title="Read the same files again to show nothing is added twice">
+        {r.rerun ? "Run again" : "Re-run on same files"}
+      </button>
     </div>
   );
 }

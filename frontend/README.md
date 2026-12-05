@@ -18,15 +18,16 @@ echo 'GEMINI_API_KEY=…' >> .env.local                            # optional: r
 ```
 
 ## Demo path
-1. **Run chase agent**: runs `run.py detect`, queue fills, every step shows in the Activity trace with file/row links.
-2. **Approve and send**: nothing goes out without it. Mocked unless `N8N_WEBHOOK_URL` is set (then it POSTs `{client, channel, to, text, items}`).
-3. **Ingest reply**: runs `run.py reply` on `this-week/hughes`. Transcript lines are tagged with the item they changed, and a follow-up draft (open items only) waits for approval.
-4. Click **Ingest reply** again: the agent re-runs on the same files and the banner shows `0 new items, 0 duplicates`.
-5. **Decisions**: Fiona's queue. Payment requests held as possible fraud come first (`run.py phish`: look-alike domains, fake HMRC), then items (30% CIS rate, second bank account). Releasing a hold calls `run.py verify`; item choices are logged to `.agent-state/decisions.jsonl`.
+1. **Run chase agent**: runs `run.py detect` and then the email fraud scan (`run.py phish`). Items fill the list, and every step shows in the Activity trace, marked code, model or human, with file and row links.
+2. **Review draft**: the message to Sam is editable (⌘S saves, Esc discards, "revert" restores the agent's text). **Approve and send**: nothing goes out without it. Mocked unless `N8N_WEBHOOK_URL` is set (then it POSTs `{client, channel, to, text, items}`).
+3. **Read Sam's reply**: runs `run.py reply` on `this-week/hughes` (voice note + bank CSV). Transcript lines are tagged with the item they changed, and a follow-up draft (open items only) waits for approval.
+4. **Re-run on same files** (link in the reply banner): the agent reads the same files again and shows `0 new items, 0 duplicates`.
+5. **Hand to Fiona** (Decisions): payment requests held as possible fraud come first (look-alike domains, fake HMRC refund); releasing one calls `run.py verify`. Then items only she can settle (30% CIS rate, second bank account), logged to `.agent-state/decisions.jsonl`.
+6. **Ask** tab: questions about Sam's records, answered from this run's items and holds, each answer linking its sources. It can't send or change anything.
 
-The fraud scan runs after detection and checks all 337 emails in the pack (PDF text is cached in `chase/pdf_cache/`, so nothing to install). If it ever fails, detection still works and the trace says the scan was skipped and why.
+The fraud scan checks all 337 emails in the pack (PDF text is cached in `chase/pdf_cache/`, so nothing to install). If it ever fails, detection still works and the trace says the scan was skipped and why.
 
-Every amount and reference links to `/source`, which opens the pack file with the cited row highlighted.
+Every amount and reference opens the cited file in a side drawer with the row highlighted (⌘-click for a full page at `/source`).
 **Reset demo** (top right) wipes `.agent-state/`.
 
 ## Env
@@ -39,8 +40,8 @@ Every amount and reference links to `/source`, which opens the pack file with th
 
 ## API
 - `GET /api/state`: everything the UI renders
-- `POST /api/action`: `{type: "detect" | "approve" | "reject" | "ingest_reply" | "decide" | "reset", ...}`
-- `GET /api/source?file=`: raw pack file (only `clients/` and `this-week/`)
+- `POST /api/action`: `{type: "detect" | "approve" | "edit_draft" | "reject" | "ingest_reply" | "decide" | "verify_hold" | "reset", ...}`. Refused actions return 409 `{error}` (e.g. approving a stale draft)
+- `GET /api/source?file=`: raw pack file (only under `clients/`, `this-week/` and `firm/`)
 - `POST /api/ask`: proxy to `ASK_AGENT_URL`
 
 Data: Keane & Keith synthetic data, Alfrd (CC BY 4.0).

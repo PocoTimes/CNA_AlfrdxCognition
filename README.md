@@ -4,7 +4,26 @@ Synthetic accounting files for five fictional clients of **Keane & Keith** (a fi
 
 **Everything in this repository is synthetic.** All people, businesses, banks, addresses, phone numbers, email domains (`.test`), VAT numbers, company numbers, tax references and transactions are fabricated. Nothing refers to any real person or live organisation.
 
-## Five-minute start
+## Our build: Chase route for Hughes Build & Renovate
+
+An agent that works out what's missing in Sam Hughes's records, asks him for it in one short message, reads his
+reply (a voice note and a bank file), and hands Fiona only what needs a person. Every figure links to the exact
+file, row, page or image it came from, nothing is sent without the reviewer's approval, and re-reading the same
+reply adds nothing twice. It also holds look-alike "new bank details" and fake HMRC emails found in the pack.
+
+```bash
+cd frontend && npm install && npm run dev      # http://localhost:3000 (runs the agent itself)
+```
+
+Needs Node 20+ and Python 3.10+. Nothing else to install. For the Ask tab and model polish, see [frontend/README.md](frontend/README.md).
+
+| Folder | What |
+|---|---|
+| [chase/](chase/README.md) | The agent: `detect`, `reply`, `phish`, `verify`, plus `ask_server.py` for questions. Python standard library; Gemini optional |
+| [frontend/](frontend/README.md) | Review UI: items with evidence, activity trace, editable draft and approval, Fiona's decisions, source viewer |
+| [integration/](integration/README.md) | Channel layer: Telegram in and out via n8n, ElevenLabs speech-to-text, replay of the pack's real replies |
+
+## Five-minute start (data pack)
 
 Requires Python 3.10 or later (standard library only, works on Windows, macOS and Linux):
 
@@ -28,6 +47,9 @@ Available client slugs: `larkhall`, `hughes`, `carter`, `marram-moth`, `jordan-l
 ```text
 keane-keith-pack/
   README.md                 This file
+  chase/                    Our chase agent (see above)
+  frontend/                 Our review UI
+  integration/              Our Telegram / n8n / ElevenLabs layer
   HANDBOOK.md               Participant brief
   GLOSSARY.md               UK accounting and tax glossary
   DATA_DICTIONARY.md        Format specifications, encodings and quirks
