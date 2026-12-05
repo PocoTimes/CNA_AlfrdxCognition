@@ -180,7 +180,13 @@ table.raw tr.hl td:first-child { box-shadow: inset 2px 0 0 var(--ink); }
 @keyframes indeterminate { from { transform: translateX(-100%); } to { transform: translateX(250%); } }
 @keyframes toastIn { from { transform: translate(-50%, 12px); opacity: 0; } to { transform: translate(-50%, 0); opacity: 1; } }
 
-.step.anim { animation: fadeUp 0.3s var(--ease-out) both; }
+/* Trace steps land one by one (--d is each step's delay): the row fades up, its node turns from a small
+   grey dot to its final black mark, then the rail line grows down to meet the next step. */
+.step.anim { animation: fadeUp var(--t-mid) var(--ease-out) both; animation-delay: var(--d, 0s); }
+.step.anim .node:not(.live) { animation: nodeOn 0.3s var(--ease-out) backwards; animation-delay: calc(var(--d, 0s) + 0.08s); }
+.step .line.grow { transform-origin: top; animation: lineDown 0.2s var(--ease) backwards; animation-delay: calc(var(--d, 0s) + 0.12s); }
+@keyframes nodeOn { from { transform: scale(0.5); border-color: var(--btn-line); background-color: var(--btn-line); } }
+@keyframes lineDown { from { transform: scaleY(0); } }
 .live { animation: blink 1.2s ease-in-out infinite; }
 .enter { animation: fadeUp var(--t-slow) var(--ease-out) both; }
 .fadein { animation: fadeIn var(--t-mid) var(--ease) both; }
@@ -231,7 +237,7 @@ table.raw tr.hl td:first-child { box-shadow: inset 2px 0 0 var(--ink); }
 .onboard li strong { display: block; color: var(--ink); font-weight: 500; margin-bottom: 4px; }
 
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
   .live, .progress.on::after { animation: none !important; }
 }
 .journey { list-style: none; margin: 0; }

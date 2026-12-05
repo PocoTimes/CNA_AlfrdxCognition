@@ -12,7 +12,7 @@ import { useAppState } from "./useAppState";
 type Filter = "all" | "waiting" | "fiona" | "done";
 type Tab = "activity" | "draft" | "ask";
 const REPLY = "__reply__";
-const STEP_DELAY = 0.12; // seconds between trace steps arriving; queue rows follow the same beat
+const STEP_DELAY = 0.16; // seconds between trace steps arriving; queue rows follow the same beat
 
 export function ChaseScreen() {
   const { state, busy, error, act } = useAppState();
@@ -524,10 +524,14 @@ function Trace({ steps, pending, running }: { steps: TraceStep[]; pending: boole
   if (steps.length !== seen.len) setSeen({ len: steps.length, firstNew: steps.length < seen.len ? 0 : seen.len });
   const firstNew = steps.length !== seen.len ? (steps.length < seen.len ? 0 : seen.len) : seen.firstNew;
   const listRef = useRef<HTMLOListElement>(null);
+  // Jump to the end on open and while the agent works; new steps then scroll into view one by one as they land.
   useEffect(() => {
     const box = listRef.current?.parentElement;
     box?.scrollTo({ top: box.scrollHeight, behavior: "smooth" });
-  }, [steps.length, running]);
+  }, [running]);
+  const follow = (e: React.AnimationEvent<HTMLLIElement>) => {
+    if (e.target === e.currentTarget) e.currentTarget.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  };
   if (steps.length === 0 && !running)
     return <div className="empty">Nothing yet. Every step the agent takes shows here, with the file and row it came from.</div>;
   return (
@@ -537,13 +541,16 @@ function Trace({ steps, pending, running }: { steps: TraceStep[]; pending: boole
         const isLive = last && !running && pending && s.mark === "wait";
         const node = s.mark === "fiona" ? "sq" : s.by === "code" && !s.mark ? "" : "solid";
         const fresh = i >= firstNew;
+        // The step before a new batch grows its line down to the first new step.
+        const joins = i === firstNew - 1;
+        const d = fresh ? Math.min((i - firstNew) * STEP_DELAY, 3.6) : -0.06;
         return (
-          <li key={i}
-            className={`step ${fresh ? "anim" : ""}`} style={fresh ? { animationDelay: `${Math.min((i - firstNew) * STEP_DELAY, 2.4)}s` } : undefined}>
+          <li key={i} onAnimationStart={fresh ? follow : undefined}
+            className={`step ${fresh ? "anim" : ""}`} style={fresh || joins ? ({ "--d": `${d}s` } as React.CSSProperties) : undefined}>
             <span className="time num">{fmtTime(s.at)}</span>
             <span className="rail">
               <span className={`node ${node} ${isLive ? "live" : ""}`} />
-              {(!last || running) && <span className="line" />}
+              {(!last || running) && <span className={`line ${fresh || joins ? "grow" : ""}`} />}
             </span>
             <div className="what">
               <span className="verb">{s.action}</span> {s.detail}
