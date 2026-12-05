@@ -1,0 +1,34 @@
+  Southbank Roaster Spares Ltd                                                   TAX INVOICE
+  14 Bermondsey Arches, London, SE1 6KV                                          Number                             SRS-2026-091
+  Tel: 020 7946 0331 | Email: sales@southbankspares.test
+                                                                                 Date                                 09/09/2026
+  VAT Reg: GB901590711 | Co No: 98412203
+                                                                                 Due Date                             23/09/2026
+                                                                                 Currency                                         GBP
+
+
+ BILL TO                                                                         PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                    Bank: Sort Code 12-35-19 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                           81002434 | Ref: SRS-2026-091
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                 Qty   Unit Price   VAT             Net      VAT Amt                 Total
+
+ Cooling Tray Agitator Bearing & Belt                      1 lot   £135.00      20%         £135.00       £27.00          £162.00
+
+
+
+                                                                                 Subtotal (ex VAT)                        £135.00
+
+                                                                                 VAT                                          £27.00
+
+                                                                                 Total Payable                            £162.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                          Page 1 of 1
+

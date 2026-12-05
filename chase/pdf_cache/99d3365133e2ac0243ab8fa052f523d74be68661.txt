@@ -1,0 +1,33 @@
+  Wandle Timber & Sheet Ltd                                   INVOICE
+  3 Millbrook Wharf, Croydon, CR0 3IM                         Number                             WTS-3348
+  Tel: 020 7946 0404 | Email: sales@wandletimber.test
+                                                              Date                             05/11/2026
+  VAT Reg No: GB901659211 | Company No: 98412257
+                                                              Account                          HUGHES-CR0
+                                                              Payment               Paid by Bank Transfer
+
+
+ BILL TO                                                      ACCOUNT REFERENCE
+
+ Hughes Build & Renovate                                      Document: WTS-3348
+ 9 Heathfield Close, Croydon CR0 4MV                          Issued: 05/11/2026
+
+
+
+ Description                                            Qty          Net (£)       VAT (20%)      Total (£)
+
+ CLS 38x89mm Studwork Pack & OSB3 18mm Sheets            1           146.50           29.30        175.80
+
+
+
+                                                              Net                                 £146.50
+
+                                                              VAT (20%)                            £29.30
+
+                                                              Total Paid                          £175.80
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                              Page 1 of 1
+

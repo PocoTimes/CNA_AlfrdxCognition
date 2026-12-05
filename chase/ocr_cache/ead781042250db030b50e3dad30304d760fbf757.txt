@@ -1,0 +1,18 @@
+BRIXMOOR DEVELOPMENTS LTD
+IS PAYMENT & DEDUCTION STATEMENT (CIS 340)
+Employer Ref: 120/8D83619 | Tax Month Ended: 05/11/2026
+Subcontractor: Sam Hughes (Hughes Build & Renovate)
+Subcontractor UTR: 9001234587
+Verification Number: v9012345099 (Higher Rate 30%)
+DESCRIPTION / LINE DETAIL | AMOUNT
+46/10/2026 HB-0425 Gross £1,600.00 (Mat £100.00) CIS -£450.00
+30/10/2026 HB-0430 Gross £1,420.00 (Mat £0.00) CIS -£426.00
+Gross amount paid (excl. VAT): £3 ,020.00
+Less cost of materials: £100.00
+Amount liable to CIS deduction: £2,920.00
+Deduction rate applied (new system): 30%
+Total CIS Tax Deducted (30%): £876.00
+Total Net Amount Paid: £2,144.00
+22 Purley Way Court, Croydon CRO 6KI | Tel: 020 79.46 0402
+Retain this statement for your Self Assessment return.
+Synthetic data, Alfrd Hackathon 2026

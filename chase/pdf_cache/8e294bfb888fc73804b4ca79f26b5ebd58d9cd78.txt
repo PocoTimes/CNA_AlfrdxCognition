@@ -1,0 +1,35 @@
+  Dashline Couriers                                                               TAX INVOICE
+  Unit 6, Colnbrook Cargo Park, Slough, SL3 8MC                                   Number                             DL-UK-202610
+  Tel: 020 7946 0328 | Email: exports@dashlinecouriers.test
+                                                                                  Date                                 24/10/2026
+  VAT Reg: GB901549611 | Co No: 98412179
+                                                                                  Due Date                             09/11/2026
+                                                                                  Currency                                         GBP
+
+
+ BILL TO                                                                          PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                     Bank: Sort Code 12-35-17 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                            81002412 | Ref: DL-UK-202610
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                  Qty   Unit Price   VAT             Net      VAT Amt                 Total
+
+ UK Wholesale & Online Subscription Parcels              1 month    £275.00      20%         £275.00       £55.00          £330.00
+ (October 2026)
+
+
+
+                                                                                  Subtotal (ex VAT)                        £275.00
+
+                                                                                  VAT                                          £55.00
+
+                                                                                  Total Payable                            £330.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                           Page 1 of 1
+

@@ -1,0 +1,515 @@
+// Server-only bridge to the chase agent (chase/run.py, Python).
+// The UI never computes figures or invents trace steps: every step below is written
+// as the agent is actually run, from what it actually returned.
+import { spawn } from "node:child_process";
+import { createHash, randomUUID } from "node:crypto";
+import { promises as fs } from "node:fs";
+import path from "node:path";
+import type {
+  AppState, Decision, Hold, Item, PendingAction, ReplyLine, SourceRef, Stage, Status, TraceStep,
+} from "./types";
+
+// ---------------------------------------------------------------- paths
+const FRONTEND = process.cwd();
+export const PACK = path.resolve(process.env.PACK_DIR ?? path.join(FRONTEND, ".."));
+const CHASE = path.join(PACK, "chase");
+const STATE_DIR = path.join(FRONTEND, ".agent-state");
+const OUT = path.join(STATE_DIR, "out");
+// The agent's own detect snapshot: `reply` always restarts from it, so re-running a reply is safe.
+const SNAPSHOT_NAME = ".state_chase_internal.json";
+const STORE = path.join(STATE_DIR, "store.json");
+const TRACE_LOG = path.join(STATE_DIR, "trace.jsonl");
+const CLIENT = "hughes";
+const INBOX = path.join(PACK, "this-week", CLIENT);
+const PYTHON = process.env.PYTHON ?? "python3";
+const REVIEWER = "Tom";
+
+// ---------------------------------------------------------------- agent output (chase/README.md contract)
+type AgentItem = {
+  id: string; kind: string; ask: "client" | "fiona"; status: "open" | "needs_fiona" | "resolved";
+  title: string; question: string; amount: number | null; date: string | null;
+  evidence: SourceRef[]; answer: { text: string; source: SourceRef } | null;
+  resolution: string | null; new?: boolean;
+};
+type AgentState = {
+  client: string; client_name: string; as_of: string; stage: "chase" | "after_reply";
+  inputs: string[]; summary: Record<string, number>;
+  message: { channel: string; to: string; text: string }; items: AgentItem[];
+  holds?: Hold[]; // payment-fraud holds from `run.py phish` (firm-wide, not just this client)
+};
+
+// ---------------------------------------------------------------- UI store
+type Store = {
+  run: number;
+  stage: Stage;
+  order: string[]; // agent ids, in first-seen order -> display ids 001, 002, ...
+  trace: TraceStep[];
+  pending: PendingAction;
+  sent: AppState["sent"];
+  reply: (NonNullable<AppState["reply"]> & { hash: string }) | null;
+  decisions: Record<string, Decision>;
+  phishError?: string | null; // why the email scan couldn't run, shown instead of silently skipping
+  history: Record<string, { at: string; text: string }[]>;
+};
+
+const emptyStore = (): Store => ({
+  run: 0, stage: "empty", order: [], trace: [], pending: null, sent: [], reply: null, decisions: {}, history: {},
+});
+
+async function loadStore(): Promise<Store> {
+  try {
+    return { ...emptyStore(), ...JSON.parse(await fs.readFile(STORE, "utf8")) };
+  } catch {
+    return emptyStore();
+  }
+}
+
+async function saveStore(s: Store) {
+  await fs.mkdir(STATE_DIR, { recursive: true });
+  await fs.writeFile(STORE, JSON.stringify(s, null, 2));
+}
+
+async function readAgent(dir = OUT): Promise<AgentState | null> {
+  try {
+    return JSON.parse(await fs.readFile(path.join(dir, "open_items.json"), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
+// One action at a time: double clicks must not run the agent twice.
+let queue: Promise<unknown> = Promise.resolve();
+let running = false;
+function exclusive<T>(fn: () => Promise<T>): Promise<T> {
+  const next = queue.then(async () => {
+    running = true;
+    try {
+      return await fn();
+    } finally {
+      running = false;
+    }
+  });
+  queue = next.catch(() => undefined);
+  return next;
+}
+
+// ---------------------------------------------------------------- helpers
+const now = () => new Date().toISOString();
+const pad = (n: number) => String(n).padStart(3, "0");
+const displayId = (s: Store, agentId: string) => pad(s.order.indexOf(agentId) + 1);
+
+function step(s: Store, st: Omit<TraceStep, "at"> & { at?: string }) {
+  const full: TraceStep = { at: st.at ?? now(), ...st };
+  s.trace.push(full);
+  return fs.appendFile(TRACE_LOG, JSON.stringify({ run: s.run, ...full }) + "\n").catch(() => undefined);
+}
+
+function addHistory(s: Store, agentId: string, text: string, at = now()) {
+  (s.history[agentId] ??= []).push({ at, text });
+}
+
+function runAgent(args: string[]): Promise<{ ms: number; stdout: string }> {
+  const t0 = Date.now();
+  return new Promise((resolve, reject) => {
+    const p = spawn(/*turbopackIgnore: true*/ PYTHON, ["run.py", ...args], { cwd: CHASE, env: process.env });
+    let out = "";
+    let err = "";
+    p.stdout.on("data", (d) => (out += d));
+    p.stderr.on("data", (d) => (err += d));
+    p.on("error", reject);
+    p.on("close", (code) =>
+      code === 0
+        ? resolve({ ms: Date.now() - t0, stdout: out })
+        : reject(new Error(`chase agent exited ${code}: ${(err || out).trim().slice(-600)}`)),
+    );
+  });
+}
+
+async function listFiles(dir: string): Promise<string[]> {
+  const out: string[] = [];
+  for (const e of await fs.readdir(dir, { withFileTypes: true })) {
+    if (e.name.startsWith(".")) continue;
+    const p = path.join(dir, e.name);
+    if (e.isDirectory()) out.push(...(await listFiles(p)));
+    else out.push(p);
+  }
+  return out.sort();
+}
+
+async function hashFiles(files: string[]) {
+  const h = createHash("sha1");
+  for (const f of files) {
+    h.update(path.relative(PACK, f));
+    h.update(await fs.readFile(f));
+  }
+  return h.digest("hex");
+}
+
+function uiStatus(s: Store, it: AgentItem): Status {
+  if (s.decisions[it.id]) return "cleared";
+  if (it.status === "resolved") return "cleared";
+  if (it.status === "needs_fiona") return "needs_fiona";
+  return s.stage === "chase" ? "not_asked" : "asked";
+}
+
+const statusWord: Record<Status, string> = {
+  not_asked: "not asked", asked: "asked", partial: "partial", needs_fiona: "to Fiona", cleared: "cleared",
+};
+
+function draftPending(agent: AgentState, followUp: boolean): PendingAction {
+  const asks = agent.items.filter((i) => i.ask === "client" && i.status === "open");
+  const n = asks.length;
+  return {
+    kind: "send_message",
+    draftId: randomUUID().slice(0, 8),
+    summary: followUp
+      ? `Send follow-up to ${agent.client_name.split(" (")[0]}, ${n} question${n === 1 ? "" : "s"} left`
+      : `Send ${n} question${n === 1 ? "" : "s"} to ${agent.client_name.split(" (")[0]}`,
+    channel: agent.message.channel,
+    to: agent.message.to,
+    text: agent.message.text,
+    original: agent.message.text,
+    edited: false,
+    itemIds: asks.map((i) => i.id),
+  };
+}
+
+// ---------------------------------------------------------------- state for the UI
+async function transcriptLines(agent: AgentState, s: Store): Promise<{ file: string; lines: ReplyLine[] } | null> {
+  const file = agent.inputs.find((f) => f.includes("/transcripts/"));
+  if (!file) return null;
+  const text = (await fs.readFile(path.join(PACK, file), "utf8")).trim();
+  const sentences = text.match(/[^.!?]+(?:\.\.\.|[.!?])+["']?|[^.!?]+$/g)?.map((x) => x.trim()).filter(Boolean) ?? [text];
+  const lines = sentences.map((t, i): ReplyLine => {
+    const hit = agent.items.find((it) => it.answer && it.answer.source.file === file && it.answer.text.includes(t));
+    return hit
+      ? { n: i + 1, text: t, changes: { item: displayId(s, hit.id), to: uiStatus(s, hit) } }
+      : { n: i + 1, text: t };
+  });
+  return { file, lines };
+}
+
+/** What the Ask backend answers from: the agent's own items and holds for this run, in the agent's
+ *  shape (chase/ask_server.py reads status open|needs_fiona|resolved, evidence, answer.text). */
+export async function askContext() {
+  const s = await loadStore();
+  const agent = s.stage === "empty" ? null : await readAgent();
+  return agent ? { client: CLIENT, items: agent.items, holds: agent.holds ?? [] } : null;
+}
+
+export async function getState(): Promise<AppState> {
+  const s = await loadStore();
+  const agent = s.stage === "empty" ? null : await readAgent();
+  const items: Item[] = (agent?.items ?? []).map((it) => ({
+    id: displayId(s, it.id),
+    agentId: it.id,
+    kind: it.kind,
+    title: it.title,
+    question: it.question,
+    amount: it.amount,
+    date: it.date,
+    ask: it.ask,
+    status: uiStatus(s, it),
+    isNew: !!it.new,
+    evidence: it.evidence,
+    answer: it.answer,
+    resolution: it.resolution,
+    decision: s.decisions[it.id] ?? null,
+    history: s.history[it.id] ?? [],
+  }));
+  return {
+    client: { key: CLIENT, name: agent?.client_name ?? "Sam Hughes (Hughes Build & Renovate)", asOf: agent?.as_of ?? null },
+    stage: s.stage,
+    run: s.run,
+    running,
+    items,
+    trace: s.trace,
+    pending: s.pending,
+    sent: s.sent,
+    reply: s.reply && agent ? { ...s.reply, transcript: await transcriptLines(agent, s) } : null,
+    message: agent?.message ?? null,
+    sendVia: process.env.N8N_WEBHOOK_URL ? "n8n" : "mock",
+    modelPolish: !!process.env.GEMINI_API_KEY,
+    askEnabled: !!process.env.ASK_AGENT_URL,
+    inbox: s.stage === "empty" || s.stage === "chase" ? [] : await inboxSummary(),
+    holds: agent?.holds ?? [],
+    phishError: s.phishError ?? null,
+  };
+}
+
+/** What has arrived from the client, for the "Sam replied" notice: real files in this-week/<client>. */
+async function inboxSummary(): Promise<AppState["inbox"]> {
+  const out: AppState["inbox"] = [];
+  try {
+    for (const f of await listFiles(INBOX)) {
+      const rel = path.relative(PACK, f);
+      if (rel.includes("/transcripts/") && f.endsWith(".txt")) out.push({ kind: "Voice note", file: rel });
+      else if (rel.includes("/bank/") && f.endsWith(".csv")) out.push({ kind: "Bank statement", file: rel });
+    }
+  } catch {
+    /* no inbox yet */
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------- actions
+export function detect() {
+  return exclusive(async () => {
+    const prev = await loadStore();
+    const s: Store = { ...emptyStore(), run: prev.run + 1 };
+    await fs.rm(OUT, { recursive: true, force: true });
+    await fs.mkdir(OUT, { recursive: true });
+
+    const clientDir = path.join(PACK, "clients", CLIENT);
+    const files = await listFiles(clientDir);
+    const byFolder = new Map<string, number>();
+    for (const f of files) {
+      const top = path.relative(clientDir, f).split(path.sep)[0];
+      if (top.includes(".")) continue; // PROFILE.md etc.
+      byFolder.set(top, (byFolder.get(top) ?? 0) + 1);
+    }
+    const t0 = now();
+    await step(s, {
+      at: t0, action: "Read", by: "code",
+      detail: `clients/${CLIENT}/ · ${files.length} files · ` +
+        ["bank", "sales-invoices", "cis", "receipts", "whatsapp"].map((k) => `${k} ${byFolder.get(k) ?? 0}`).join(", "),
+    });
+
+    const { ms } = await runAgent(["detect", "--pack", PACK, "--client", CLIENT, "--out", OUT]);
+    const agent = (await readAgent())!;
+    s.stage = "chase";
+    s.order = agent.items.map((i) => i.id);
+    await step(s, { action: "Ran", by: "code", detail: `chase detect · ${agent.items.length} items · ${ms} ms` });
+
+    for (const it of agent.items) {
+      const id = displayId(s, it.id);
+      addHistory(s, it.id, it.ask === "fiona" ? "flagged for Fiona" : `flagged: ${it.title}`);
+      await step(s, {
+        action: it.ask === "fiona" ? `To Fiona ${id}` : `Flagged ${id}`,
+        detail: it.title,
+        by: "code",
+        refs: it.evidence.slice(0, 2),
+        mark: it.ask === "fiona" ? "fiona" : "flag",
+      });
+    }
+    await scanEmails(s);
+    s.pending = draftPending(agent, false);
+    await step(s, {
+      action: process.env.GEMINI_API_KEY ? "Model" : "Drafted",
+      by: process.env.GEMINI_API_KEY ? "model" : "code",
+      detail: `${s.pending!.itemIds.length} questions to ${agent.message.to.split(" (")[0]} on ${agent.message.channel}` +
+        ` · each cites an item`,
+    });
+    await step(s, { action: "Waiting", detail: "for approval to send", by: "code", mark: "wait" });
+    await saveStore(s);
+  });
+}
+
+async function postToN8n(payload: unknown) {
+  const url = process.env.N8N_WEBHOOK_URL;
+  if (!url) return "mock";
+  const r = await fetch(url, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify(payload) });
+  if (!r.ok) throw new Error(`n8n webhook returned ${r.status}`);
+  return "n8n";
+}
+
+/** The reviewer's edit replaces the draft text. Logged as a human step so the trace shows who wrote what. */
+async function applyEdit(s: Store, text: string) {
+  const p = s.pending!;
+  const clean = text.replace(/\r\n/g, "\n").trim();
+  if (!clean) throw new Error("The message can't be empty.");
+  if (clean === p.text) return;
+  const reverted = clean === p.original;
+  p.text = clean;
+  p.edited = !reverted;
+  await step(s, {
+    action: reverted ? "Reverted" : "Edited",
+    detail: reverted ? `draft back to the agent's wording · by ${REVIEWER}` : `draft · by ${REVIEWER} · ${clean.split("\n").length} lines`,
+    by: "human",
+  });
+}
+
+export function editDraft(draftId: string, text: string) {
+  return exclusive(async () => {
+    const s = await loadStore();
+    if (!s.pending || s.pending.draftId !== draftId) throw new Error("That draft is no longer waiting for approval.");
+    await applyEdit(s, text);
+    await saveStore(s);
+  });
+}
+
+export function approve(draftId: string, text?: string) {
+  return exclusive(async () => {
+    const s = await loadStore();
+    if (!s.pending || s.pending.draftId !== draftId) throw new Error("Nothing waiting for approval with that id.");
+    if (typeof text === "string") await applyEdit(s, text); // send exactly what the reviewer sees
+    const p = s.pending;
+    const at = now();
+    await step(s, { at, action: "Approved", detail: `${p.summary}${p.edited ? " (edited)" : ""} · by ${REVIEWER}`, by: "human" });
+    const via = await postToN8n({ client: CLIENT, channel: p.channel, to: p.to, text: p.text, items: p.itemIds, approvedBy: REVIEWER, at });
+    s.sent.push({ at, text: p.text, to: p.to, channel: p.channel, via, approvedBy: REVIEWER, edited: !!p.edited });
+    await step(s, {
+      action: "Sent", by: "code",
+      detail: via === "n8n" ? `${p.channel} via n8n webhook` : `${p.channel} · mocked, nothing left this machine`,
+    });
+    for (const id of p.itemIds) addHistory(s, id, `${s.stage === "after_reply" ? "followed up" : "asked"} on ${p.channel} (approved by ${REVIEWER})`, at);
+    if (s.stage === "chase") s.stage = "sent";
+    s.pending = null;
+    await saveStore(s);
+  });
+}
+
+export function reject(draftId: string) {
+  return exclusive(async () => {
+    const s = await loadStore();
+    if (!s.pending || s.pending.draftId !== draftId) throw new Error("Nothing waiting for approval with that id.");
+    await step(s, { action: "Rejected", detail: `${s.pending.summary} · by ${REVIEWER}. Nothing sent.`, by: "human" });
+    s.pending = null;
+    await saveStore(s);
+  });
+}
+
+export function ingestReply() {
+  return exclusive(async () => {
+    const s = await loadStore();
+    if (s.stage !== "sent" && s.stage !== "after_reply") throw new Error("Send the questions before ingesting a reply.");
+    const files = await listFiles(INBOX);
+    const hash = await hashFiles(files);
+
+    // Same files again: re-run the agent from the same starting point in a scratch folder and
+    // compare. Proves idempotency instead of just claiming it.
+    if (s.reply && s.reply.hash === hash) {
+      const scratch = path.join(STATE_DIR, "rerun");
+      await fs.rm(scratch, { recursive: true, force: true });
+      await fs.mkdir(scratch, { recursive: true });
+      await fs.copyFile(path.join(OUT, SNAPSHOT_NAME), path.join(scratch, SNAPSHOT_NAME));
+      await runAgent(["reply", "--pack", PACK, "--client", CLIENT, "--inbox", INBOX, "--out", scratch]);
+      const again = (await readAgent(scratch))!;
+      const current = new Set(((await readAgent())?.items ?? []).map((i) => i.id));
+      const ids = again.items.map((i) => i.id);
+      const rerun = {
+        newItems: ids.filter((id) => !current.has(id)).length,
+        duplicates: ids.length - new Set(ids).size,
+        at: now(),
+      };
+      s.reply.rerun = rerun;
+      await step(s, {
+        action: "Re-ran", by: "code",
+        detail: `on the same files · ${rerun.newItems} new items, ${rerun.duplicates} duplicates`,
+      });
+      await saveStore(s);
+      return;
+    }
+
+    const before = await readAgent();
+    const beforeStatus = new Map((before?.items ?? []).map((i) => [i.id, i.status]));
+    const { ms } = await runAgent(["reply", "--pack", PACK, "--client", CLIENT, "--inbox", INBOX, "--out", OUT]);
+    const agent = (await readAgent())!;
+    for (const it of agent.items) if (!s.order.includes(it.id)) s.order.push(it.id);
+
+    const at = now();
+    for (const f of agent.inputs) {
+      await step(s, { at, action: "Read", detail: f.replace(`this-week/${CLIENT}/`, "this-week/…/"), by: "code", refs: [{ file: f, locator: "file" }] });
+    }
+    await step(s, { action: "Ran", by: "code", detail: `chase reply · ${ms} ms` });
+
+    s.stage = "after_reply";
+    const counts = { cleared: 0, fiona: 0, waiting: 0, newItems: 0 };
+    for (const it of agent.items) {
+      const id = displayId(s, it.id);
+      const was = beforeStatus.get(it.id);
+      const ui = uiStatus(s, it);
+      if (!was) {
+        counts.newItems++;
+        if (ui === "needs_fiona") counts.fiona++;
+        addHistory(s, it.id, `raised by the reply: ${it.title}`, at);
+        await step(s, { action: `New ${id}`, detail: `${it.title}${ui === "needs_fiona" ? " · to Fiona" : ""}`, by: "code", refs: it.evidence.slice(0, 1), mark: ui === "needs_fiona" ? "fiona" : "flag" });
+      } else if (was !== it.status && it.status === "resolved") {
+        counts.cleared++;
+        addHistory(s, it.id, `cleared: ${it.resolution ?? "answered"}`, at);
+        await step(s, { action: `Cleared ${id}`, detail: it.resolution ?? it.title, by: "code", refs: it.evidence.slice(-1) });
+      } else if (it.status === "needs_fiona") {
+        counts.fiona++;
+      } else if (it.status === "open") {
+        counts.waiting++;
+        addHistory(s, it.id, "not mentioned in the reply, still waiting", at);
+        await step(s, { action: `Still open ${id}`, detail: "not mentioned in the reply, asking again", by: "code" });
+      }
+    }
+    s.pending = draftPending(agent, true);
+    await step(s, { action: "Drafted", by: process.env.GEMINI_API_KEY ? "model" : "code", detail: `follow-up, open items only (${s.pending!.itemIds.length})` });
+    await step(s, { action: "Waiting", detail: "for approval to send", by: "code", mark: "wait" });
+    s.reply = { at, inputs: agent.inputs, hash, rerun: null, counts, transcript: null };
+    await saveStore(s);
+  });
+}
+
+export function decide(agentId: string, option: string, note: string) {
+  return exclusive(async () => {
+    const s = await loadStore();
+    const agent = await readAgent();
+    const it = agent?.items.find((i) => i.id === agentId);
+    if (!it) throw new Error("Unknown item.");
+    if (it.status !== "needs_fiona") throw new Error("That item isn't waiting for a decision.");
+    const at = now();
+    s.decisions[agentId] = { itemId: agentId, option, note, by: "Fiona", at, sources: it.evidence };
+    addHistory(s, agentId, `Fiona decided: ${option}${note ? ` · "${note}"` : ""}`, at);
+    await step(s, { at, action: `Decided ${displayId(s, agentId)}`, detail: `${option} · by Fiona`, by: "human" });
+    await fs.appendFile(path.join(STATE_DIR, "decisions.jsonl"), JSON.stringify(s.decisions[agentId]) + "\n");
+    await saveStore(s);
+  });
+}
+
+// ---------------------------------------------------------------- phish-proof (chase/phish.py)
+async function countEmails() {
+  let n = 0;
+  const dirs = [path.join(PACK, "firm", "inbox")];
+  for (const top of ["clients", "this-week"]) {
+    try {
+      for (const c of await fs.readdir(/*turbopackIgnore: true*/ `${PACK}/${top}`)) dirs.push(path.join(PACK, top, c, "email"));
+    } catch { /* missing */ }
+  }
+  for (const d of dirs) {
+    try { n += (await fs.readdir(/*turbopackIgnore: true*/ d)).filter((f) => f.endsWith(".eml")).length; } catch { /* missing */ }
+  }
+  return n;
+}
+
+/** Runs the email fraud scan. If it can't run, detection still stands and the trace says why. */
+async function scanEmails(s: Store) {
+  const emails = await countEmails();
+  try {
+    const { ms } = await runAgent(["phish", "--pack", PACK, "--out", OUT]);
+    const holds = (await readAgent())?.holds ?? [];
+    s.phishError = null;
+    await step(s, { action: "Scanned", by: "code", detail: `${emails} emails for payment fraud · ${holds.length} held · ${ms} ms` });
+    for (const h of holds) {
+      await step(s, { action: "Held", detail: h.title.replace(/^On hold: /, ""), by: "code", refs: h.evidence.slice(0, 1), mark: "fiona" });
+    }
+  } catch (e) {
+    const why = (e instanceof Error ? e.message : String(e)).replace(/^chase agent exited \d+: /, "").replace(/^ERROR: /, "").split("\n")[0];
+    s.phishError = why;
+    await step(s, { action: "Skipped", by: "code", detail: `email fraud scan: ${why}` });
+  }
+}
+
+export function verifyHold(id: string, outcome: string, note: string) {
+  return exclusive(async () => {
+    const s = await loadStore();
+    const hold = (await readAgent())?.holds?.find((h) => h.id === id);
+    if (!hold) throw new Error("Unknown hold.");
+    if (hold.status !== "on_hold") throw new Error("That email has already been checked.");
+    const text = [outcome, note].filter(Boolean).join(". ");
+    await runAgent(["verify", "--pack", PACK, "--out", OUT, "--id", id, "--by", "Fiona", "--note", text]);
+    await step(s, { action: "Released hold", detail: `${hold.title.replace(/^On hold: /, "")} · ${text} · by Fiona`, by: "human" });
+    await saveStore(s);
+  });
+}
+
+export function reset() {
+  return exclusive(async () => {
+    await fs.rm(STATE_DIR, { recursive: true, force: true });
+  });
+}
+
+export { statusWord };

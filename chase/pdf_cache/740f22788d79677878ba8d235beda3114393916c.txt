@@ -1,0 +1,34 @@
+  Stockwell Arches Ltd                                                            TAX INVOICE
+  2A Lansdowne Mews, London, SW8 4IK                                              Number                         SA-MAINT-202610
+  Tel: 020 7946 0326 | Email: lettings@stockwellarches.test
+                                                                                  Date                                 19/10/2026
+                                                                                  Due Date                             30/10/2026
+                                                                                  Currency                                         GBP
+
+
+ BILL TO                                                                          PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                     Bank: Sort Code 12-35-16 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                            81002401 | Ref: SA-MAINT-202610
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                  Qty   Unit Price   VAT             Net      VAT Amt                 Total
+
+ Arch 7 Yard Gate & Loading Bay Gutter                  1 charge    £180.00       0%         £180.00         £0.00         £180.00
+ Recharge (Exempt service charge)
+
+
+
+                                                                                  Subtotal (ex VAT)                        £180.00
+
+                                                                                  VAT                                           £0.00
+
+                                                                                  Total Payable                            £180.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                           Page 1 of 1
+

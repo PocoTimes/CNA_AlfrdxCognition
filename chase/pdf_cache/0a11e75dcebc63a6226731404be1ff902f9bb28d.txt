@@ -1,0 +1,33 @@
+  Wandle Timber & Sheet Ltd                                   INVOICE
+  3 Millbrook Wharf, Croydon, CR0 3IM                         Number                             WTS-3382
+  Tel: 020 7946 0404 | Email: sales@wandletimber.test
+                                                              Date                             14/11/2026
+  VAT Reg No: GB901659211 | Company No: 98412257
+                                                              Account                          HUGHES-CR0
+                                                              Payment               Paid by Bank Transfer
+
+
+ BILL TO                                                      ACCOUNT REFERENCE
+
+ Hughes Build & Renovate                                      Document: WTS-3382
+ 9 Heathfield Close, Croydon CR0 4MV                          Issued: 14/11/2026
+
+
+
+ Description                                            Qty          Net (£)       VAT (20%)      Total (£)
+
+ Softwood Bay Window Sill Section & Beading              1           118.00           23.60        141.60
+
+
+
+                                                              Net                                 £118.00
+
+                                                              VAT (20%)                            £23.60
+
+                                                              Total Paid                          £141.60
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                              Page 1 of 1
+

@@ -1,0 +1,33 @@
+  Wandle Timber & Sheet Ltd                                   INVOICE
+  3 Millbrook Wharf, Croydon, CR0 3IM                         Number                             WTS-3305
+  Tel: 020 7946 0404 | Email: sales@wandletimber.test
+                                                              Date                             27/10/2026
+  VAT Reg No: GB901659211 | Company No: 98412257
+                                                              Account                          HUGHES-CR0
+                                                              Payment               Paid by Bank Transfer
+
+
+ BILL TO                                                      ACCOUNT REFERENCE
+
+ Hughes Build & Renovate                                      Document: WTS-3305
+ 9 Heathfield Close, Croydon CR0 4MV                          Issued: 27/10/2026
+
+
+
+ Description                                            Qty          Net (£)       VAT (20%)      Total (£)
+
+ C24 Structural Floor Joists 47x150mm 4.8m (x8)          1           178.00           35.60        213.60
+
+
+
+                                                              Net                                 £178.00
+
+                                                              VAT (20%)                            £35.60
+
+                                                              Total Paid                          £213.60
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                              Page 1 of 1
+

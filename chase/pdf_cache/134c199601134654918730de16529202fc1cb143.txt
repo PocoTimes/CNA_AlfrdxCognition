@@ -1,0 +1,62 @@
+ Trademill Builders Merchants                                                       MONTHLY TRADE ACCOUNT
+                                                                                    STATEMENT
+ 10 Beddington Trade Yard, Croydon, CR0 8KC
+ Tel: 020 7946 0403 | Email: trade@trademillmerchants.test                          Period                            October 2026
+ VAT Reg No: GB901645511 | Company No: 98412241
+                                                                                    Account Holder     Hughes Build & Renovate
+                                                                                    Trade Account
+                                                                                                                            TM-88412
+                                                                                    No
+
+                                                                                    Settlement
+                                                                                                                          30/10/2026
+                                                                                    Date
+
+
+                            MONTH PURCHASES
+ OPENING BALANCE                                        MONTH VAT (20%)         TOTAL SETTLED                 CLOSING BALANCE
+                            (NET)
+
+ £0.00                      £1,090.00                   £218.00                 £1,308.00                     £0.00
+
+
+ Date          Ticket           Job Ref             Code & Description                       Qty    Net (£)     VAT (£)     Gross (£)
+
+ 02/10/2026    TM-ORD-9241      SUTTON FIT-OUT      TM-8834 FD30 FIRE DOOR BLANK               4    380.00       76.00        456.00
+                                                    1981X838
+
+ 02/10/2026    TM-ORD-9241      SUTTON FIT-OUT      TM-8842 INTUMESCENT SEAL & HINGE           4     80.00       16.00         96.00
+                                                    PK
+
+ 08/10/2026    TM-ORD-9269      SUTTON FIT-OUT      TM-2290 ACOUSTIC CEILING TILE              5    240.00       48.00        288.00
+                                                    600X600 BX16
+
+ 08/10/2026    TM-ORD-9269      SUTTON FIT-OUT      TM-3340 OVERHEAD DOOR CLOSER               2     40.00        8.00         48.00
+                                                    GRADE 3
+
+ 11/10/2026    TM-ORD-9288      COULSDON PATIO      TM-1120 BUILDING SAND BULK BAG             2    104.00       20.80        124.80
+                                                    850KG
+
+ 11/10/2026    TM-ORD-9288      COULSDON PATIO      TM-1135 PORTLAND CEMENT 25KG              10     78.00       15.60         93.60
+                                                    WATERPROOF
+
+ 24/10/2026    TM-ORD-9319      S CROYDON EXT       TM-1180 DENSE CONCRETE BLOCK              60    126.00       25.20        151.20
+                                                    100MM
+
+ 24/10/2026    TM-ORD-9319      S CROYDON EXT       TM-1192 DPC POLYTHENE 100MM X              3     42.00        8.40         50.40
+                                                    30M
+
+               TOTAL                                Trade Account TM-88412 (October                1,090.0      218.00      1,308.00
+                                                    2026)                                                0
+
+
+ NOTES
+
+ Settled in full on 30/10/2026 from Foundry Bank ref TM-88412-2026-10.
+ Valid VAT invoice summary for all trade credit deliveries listed above.
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                        Page 1 of 1
+

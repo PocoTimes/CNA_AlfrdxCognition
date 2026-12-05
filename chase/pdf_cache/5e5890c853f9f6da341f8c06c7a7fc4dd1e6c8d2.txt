@@ -1,0 +1,49 @@
+  Calloway & Pike Construction Ltd                                                      CIS MONTHLY DEDUCTION
+                                                                                        CERTIFICATE
+  Unit 5, Sutton Commercial Yard, Sutton, SM1 3OV
+  Employer Tax Ref: 120/CP71042 | Company No: 98412229                                                                  06/09/2026 to
+  Email: subcontracts@callowaypike.test | Tel: 020 7946 0401                            Period
+                                                                                                                           05/10/2026
+                                                                                        Subcontractor          Sam Hughes t/a Hughes
+                                                                                        Name                        Build & Renovate
+                                                                                        Subcontractor
+                                                                                                                           9001234587
+                                                                                        UTR
+
+                                                                                        HMRC
+                                                                                                                          V9012345002
+                                                                                        Verification Ref
+
+                                                                                        Invoice
+                                                                                                                                 HB-0414
+                                                                                        Reference
+
+
+ TAX MONTH ENDED                       GROSS (EX VAT)                  MATERIALS DECLARED                  CIS DEDUCTED (20%)
+
+ 05/10/2026                            £2,530.00                       £0.00                               £506.00
+
+
+ CIS 340 Statutory Statement Line                                                                                               Amount (£)
+
+ Gross amount paid (excluding VAT)                                                                                          £2,530.00
+
+ Less: Direct cost of materials                                                                                                     £0.00
+ Amount liable to CIS deduction                                                                                             £2,530.00
+ CIS deduction rate                                                                                                                    20%
+ Amount of CIS tax deducted                                                                                                      £506.00
+ Net amount payable (excluding VAT)                                                                                         £2,024.00
+ Plus: VAT invoiced on HB-0414                                                                                                   £506.00
+ Total BACS payment (23/09/2026)                                                                                            £2,530.00
+
+
+ NOTES
+
+ Contractor: Calloway & Pike Construction Ltd (120/CP71042).
+ Subcontractor deduction statement issued under Construction Industry Scheme regulations (CIS 340).
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                              Page 1 of 1
+

@@ -1,0 +1,35 @@
+  Merton Hygiene Supplies Ltd                                                     TAX INVOICE
+  7 Colliers Wood Yard, London, SW19 2CI                                          Number                            MHS-2026-111
+  Tel: 020 7946 0332 | Email: orders@mertonhygiene.test
+                                                                                  Date                                 02/11/2026
+  VAT Reg: GB901604413 | Co No: 98412217
+                                                                                  Due Date                             16/11/2026
+                                                                                  Currency                                         GBP
+
+
+ BILL TO                                                                          PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                     Bank: Sort Code 12-35-20 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                            81002445 | Ref: MHS-2026-111
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                  Qty   Unit Price   VAT            Net       VAT Amt                 Total
+
+ Market Stall Hygiene Kit & Insulated Flask               1 order     £88.00     20%         £88.00        £17.60          £105.60
+ Cleaners
+
+
+
+                                                                                  Subtotal (ex VAT)                            £88.00
+
+                                                                                  VAT                                          £17.60
+
+                                                                                  Total Payable                            £105.60
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                           Page 1 of 1
+

@@ -1,0 +1,35 @@
+  Brewline Equipment Ltd                                                           TAX INVOICE
+  9 Wandle Trading Court, London, SW18 3OV                                         Number                                  BE-4198
+  Tel: 020 7946 0323 | Email: service@brewlineequipment.test
+                                                                                   Date                                12/10/2026
+  VAT Reg: GB901535911 | Co No: 98412127
+                                                                                   Due Date                            26/10/2026
+                                                                                   Currency                                        GBP
+
+
+ BILL TO                                                                           PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                      Bank: Sort Code 12-35-13 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                             81002378 | Ref: BE-4198
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                   Qty   Unit Price   VAT              Net    VAT Amt                 Total
+
+ Scheduled Cafe Espresso Machine Boiler                      1       £240.00      20%         £240.00       £48.00         £288.00
+ Descale (3 client sites)                              service
+
+
+
+                                                                                   Subtotal (ex VAT)                       £240.00
+
+                                                                                   VAT                                          £48.00
+
+                                                                                   Total Payable                           £288.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                        Page 1 of 1
+

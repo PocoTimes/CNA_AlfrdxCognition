@@ -1,0 +1,32 @@
+  Altiplano Coffee Traders                                                          COMMERCIAL INVOICE (USD)
+  1100 Brickell Wharf, Suite 410, Miami, FL 33131, USA                              Number                           ACT-2026-1016
+  Tel: +1 305 555 0188 | Email: invoices@altiplanocoffee.test
+                                                                                    Date                               16/10/2026
+                                                                                    Due Date                           15/11/2026
+                                                                                    Currency                                       USD
+
+
+ BILL TO                                                                            PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                       USD Wire: Account US-88204119 | SWIFT/BIC:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                              ACTUUS33XXX | Ref: ACT-2026-1016
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                    Qty   Unit Price   VAT              Net   VAT Amt                 Total
+
+ Brazil Cerrado & Decaf Green Coffee Lot (1,140            1140 kg       $9.00      0%     $10,260.00        $0.00      $10,260.00
+ kg)
+
+
+ NOTES & STATUTORY DECLARATIONS                                                     Subtotal (ex VAT)                   $10,260.00
+ Zero-rated green coffee beans (UK VAT Notice 701/14).                              VAT                                          $0.00
+
+                                                                                    Total Payable                      $10,260.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                        Page 1 of 1
+

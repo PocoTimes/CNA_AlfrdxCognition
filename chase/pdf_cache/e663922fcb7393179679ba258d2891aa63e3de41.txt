@@ -1,0 +1,33 @@
+  Wandle Timber & Sheet Ltd                                   INVOICE
+  3 Millbrook Wharf, Croydon, CR0 3IM                         Number                             WTS-3104
+  Tel: 020 7946 0404 | Email: sales@wandletimber.test
+                                                              Date                             05/09/2026
+  VAT Reg No: GB901659211 | Company No: 98412257
+                                                              Account                          HUGHES-CR0
+                                                              Payment               Paid by Bank Transfer
+
+
+ BILL TO                                                      ACCOUNT REFERENCE
+
+ Hughes Build & Renovate                                      Document: WTS-3104
+ 9 Heathfield Close, Croydon CR0 4MV                          Issued: 05/09/2026
+
+
+
+ Description                                            Qty          Net (£)       VAT (20%)      Total (£)
+
+ 18mm Birch Plywood 2440x1220 (x4) & CLS Studs           1           148.00           29.60        177.60
+
+
+
+                                                              Net                                 £148.00
+
+                                                              VAT (20%)                            £29.60
+
+                                                              Total Paid                          £177.60
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                              Page 1 of 1
+

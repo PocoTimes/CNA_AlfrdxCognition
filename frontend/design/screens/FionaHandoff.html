@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Fiona handoff</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:#FFFFFF}
+a{color:#0A0A0A}a:hover{color:#525252}
+button{font-family:inherit}
+.num{font-variant-numeric:tabular-nums;font-feature-settings:'tnum' 1}
+</style>
+</helmet>
+<div style="min-height: 1040px; font-family: Geist, system-ui, sans-serif; font-size: 14px; color: #0A0A0A; background: #FFFFFF; display: flex; flex-direction: column">
+
+<header style="display: flex; flex-wrap: wrap; align-items: center; gap: 24px; height: 52px; padding: 0 24px; border-bottom: 1px solid #E5E5E5">
+<a href="Overview.dc.html" style="font-weight: 600; font-size: 15px; letter-spacing: -0.01em; text-decoration: none">Keane &amp; Keith</a>
+<nav style="display: flex; gap: 20px; font-size: 13px">
+<a href="Overview.dc.html" style="color: #737373; text-decoration: none">Chase</a>
+<a href="FionaHandoff.dc.html" style="color: #0A0A0A; text-decoration: none; font-weight: 500">Decisions <span class="num">2</span></a>
+</nav>
+<div style="flex-grow: 1"></div>
+<span style="font-size: 12px; color: #737373">Sample data</span>
+<span aria-label="Signed in as Fiona" style="display: inline-flex; align-items: center; justify-content: center; width: 28px; height: 28px; border-radius: 999px; background: #0A0A0A; color: #FFFFFF; font-size: 11px; font-weight: 600">FK</span>
+</header>
+
+<div style="display: flex; flex-wrap: wrap; flex-grow: 1">
+
+<nav aria-label="Decisions waiting" style="flex: 1 1 260px; max-width: 300px; min-width: 0; border-right: 1px solid #E5E5E5">
+<div style="display: flex; align-items: center; height: 44px; padding: 0 20px; border-bottom: 1px solid #E5E5E5; font-size: 13px; font-weight: 500">Waiting for you <span class="num" style="margin-left: 6px; color: #737373">2</span></div>
+<div style="padding: 14px 20px; border-bottom: 1px solid #F0F0F0; box-shadow: inset 2px 0 0 #0A0A0A; background: #F7F7F7; display: flex; flex-direction: column; gap: 4px">
+<span class="num" style="font-size: 11px; color: #737373">Hughes · 002 · since 5 Dec</span>
+<span style="font-size: 13px; font-weight: 500">Materials split on INV-HB-115</span>
+<span class="num" style="font-size: 12px; color: #525252">£80 of CIS in question</span>
+</div>
+<div style="padding: 14px 20px; border-bottom: 1px solid #F0F0F0; display: flex; flex-direction: column; gap: 4px">
+<span class="num" style="font-size: 11px; color: #737373">Hughes · 004 · since 5 Dec</span>
+<span style="font-size: 13px">Reverse charge on INV-HB-118</span>
+<span class="num" style="font-size: 12px; color: #525252">£220 VAT charged</span>
+</div>
+</nav>
+
+<main style="flex: 999 1 640px; min-width: 0; padding: 32px 40px; display: flex; flex-direction: column; gap: 32px; max-width: 980px">
+<div>
+<div style="font-size: 12px; color: #737373"><a href="AfterReply.dc.html" style="color: #737373">Hughes Build &amp; Renovate</a> / Item 002</div>
+<h1 style="margin: 8px 0 0; font-size: 26px; font-weight: 600; letter-spacing: -0.025em; line-height: 1.25">Sam says materials were £900. His invoice says £500.</h1>
+<p style="margin: 10px 0 0; font-size: 15px; color: #404040; line-height: 1.6; max-width: 680px">CIS is deducted from labour only, not materials. So the split decides how much tax Norwood Homes took off and how much Sam can claim back. The agent hasn't picked a version.</p>
+</div>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 0; border-top: 1px solid #0A0A0A">
+<section style="padding: 16px 24px 16px 0; border-right: 1px solid #E5E5E5">
+<div style="font-size: 12px; font-weight: 500">A · The invoice</div>
+<div style="margin-top: 2px; font-size: 12px; color: #737373">INV-HB-115.pdf p1</div>
+<table style="width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px">
+<tbody>
+<tr style="border-top: 1px solid #F0F0F0"><td style="padding: 8px 0">Labour</td><td class="num" style="padding: 8px 0; text-align: right">4,500.00</td></tr>
+<tr style="border-top: 1px solid #F0F0F0"><td style="padding: 8px 0">Materials</td><td class="num" style="padding: 8px 0; text-align: right">500.00</td></tr>
+<tr style="border-top: 1px solid #F0F0F0"><td style="padding: 8px 0">CIS, 20% of labour</td><td class="num" style="padding: 8px 0; text-align: right">−900.00</td></tr>
+<tr style="border-top: 1px solid #0A0A0A; font-weight: 600"><td style="padding: 8px 0">Expected in bank</td><td class="num" style="padding: 8px 0; text-align: right">4,100.00</td></tr>
+</tbody>
+</table>
+<div class="num" style="margin-top: 8px; font-size: 13px">✕ £80 short of bank r58</div>
+</section>
+<section style="padding: 16px 0 16px 24px">
+<div style="font-size: 12px; font-weight: 500">B · Sam's voice note</div>
+<div style="margin-top: 2px; font-size: 12px; color: #737373">hughes-voicenote-02 line 3</div>
+<table style="width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px">
+<tbody>
+<tr style="border-top: 1px solid #F0F0F0"><td style="padding: 8px 0">Labour</td><td class="num" style="padding: 8px 0; text-align: right">4,100.00</td></tr>
+<tr style="border-top: 1px solid #F0F0F0"><td style="padding: 8px 0">Materials</td><td class="num" style="padding: 8px 0; text-align: right">900.00</td></tr>
+<tr style="border-top: 1px solid #F0F0F0"><td style="padding: 8px 0">CIS, 20% of labour</td><td class="num" style="padding: 8px 0; text-align: right">−820.00</td></tr>
+<tr style="border-top: 1px solid #0A0A0A; font-weight: 600"><td style="padding: 8px 0">Expected in bank</td><td class="num" style="padding: 8px 0; text-align: right">4,180.00</td></tr>
+</tbody>
+</table>
+<div class="num" style="margin-top: 8px; font-size: 13px">✓ Matches bank r58 exactly</div>
+</section>
+</div>
+
+<section style="display: flex; flex-direction: column; gap: 8px; max-width: 680px">
+<div style="font-size: 12px; font-weight: 500; color: #737373">What would settle it</div>
+<p style="margin: 0; font-size: 14px; line-height: 1.6">Norwood's November CIS payment and deduction statement shows the deduction they actually took: £820 supports Sam, £900 supports the invoice. It isn't in <span style="font-weight: 500">cis/</span>. If Sam is right, the invoice also needs correcting. Nothing is posted until you decide.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 14px; padding-top: 24px; border-top: 1px solid #E5E5E5">
+<div style="font-size: 12px; font-weight: 500; color: #737373">Your decision</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<button style="min-height: 44px; padding: 0 16px; border: 0; border-radius: 4px; background: #0A0A0A; color: #FFFFFF; font-size: 13px; font-weight: 500">Ask Sam for Norwood's statement</button>
+<button style="min-height: 44px; padding: 0 16px; border: 1px solid #D4D4D4; border-radius: 4px; background: #FFFFFF; font-size: 13px; color: #0A0A0A">Accept Sam's split</button>
+<button style="min-height: 44px; padding: 0 16px; border: 1px solid #D4D4D4; border-radius: 4px; background: #FFFFFF; font-size: 13px; color: #0A0A0A">Keep invoice figures</button>
+</div>
+<label style="display: flex; flex-direction: column; gap: 6px; font-size: 12px; color: #737373; max-width: 560px">Note for the file
+<input type="text" placeholder="Likely invoice error. Confirm with statement before the return." style="min-height: 40px; padding: 0 12px; border: 1px solid #D4D4D4; border-radius: 4px; font-size: 13px; font-family: inherit; color: #0A0A0A" />
+</label>
+<p style="margin: 0; font-size: 12px; color: #737373; line-height: 1.5">Saved to out/decisions.jsonl with your name, the time, the option and both sources.</p>
+</section>
+
+<section style="display: flex; flex-direction: column; gap: 8px">
+<div style="font-size: 12px; font-weight: 500; color: #737373">History</div>
+<ol class="num" style="margin: 0; padding: 0; list-style: none; font-size: 12px; color: #525252; line-height: 1.9">
+<li>05 Dec 09:12 · flagged: r58 is £80 over INV-HB-115 less CIS</li>
+<li>05 Dec 09:40 · asked Sam (approved by Tom)</li>
+<li>05 Dec 11:02 · Sam replied by voice note, line 3</li>
+<li>05 Dec 11:02 · sent to Fiona: reply contradicts invoice</li>
+</ol>
+</section>
+</main>
+</div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

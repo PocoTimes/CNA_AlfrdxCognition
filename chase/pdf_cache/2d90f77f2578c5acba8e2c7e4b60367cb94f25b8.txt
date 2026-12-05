@@ -1,0 +1,32 @@
+  Bluebell Coffee Imports Ltd                                                       TAX INVOICE
+  Unit 12, Silvertown Quay, London, E16 4CV                                         Number                                   BCI-5478
+  Tel: 020 7946 0320 | Email: accounts@bluebellcoffee.test
+                                                                                    Date                                  07/09/2026
+  VAT Reg: GB901494811 | Co No: 98412097
+                                                                                    Due Date                              07/10/2026
+                                                                                    Currency                                          GBP
+
+
+ BILL TO                                                                            PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                       Bank: Sort Code 12-35-10 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                              81002345 | Ref: BCI-5478
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                    Qty   Unit Price   VAT              Net      VAT Amt                Total
+
+ Colombia Huila Washed Excelso Green Coffee                  760 kg      £8.00      0%     £6,080.00           £0.00       £6,080.00
+
+
+ NOTES & STATUTORY DECLARATIONS                                                     Subtotal (ex VAT)                      £6,080.00
+ Zero-rated green coffee beans (UK VAT Notice 701/14).                              VAT                                            £0.00
+
+                                                                                    Total Payable                           £6,080.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                             Page 1 of 1
+

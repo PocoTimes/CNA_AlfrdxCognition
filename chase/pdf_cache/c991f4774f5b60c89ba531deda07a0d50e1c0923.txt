@@ -1,0 +1,33 @@
+  Shopify International Limited                                                       SUBSCRIPTION BILL
+  2nd Floor, Victoria Buildings, 1-2 Haddington Road, Dublin 4, D04 XN32, Ireland     Number                       SH-BILL-202611
+  VAT ID: IE9990001A
+                                                                                      Date                             05/11/2026
+                                                                                                           marram-and-moth.myshopi
+                                                                                      Store
+                                                                                                                           fy.test
+
+
+ BILL TO                                                                              ACCOUNT REFERENCE
+
+ Marram & Moth Ltd                                                                    Document: SH-BILL-202611
+ 3 Fort Lane                                                                          Issued: 05/11/2026
+ Margate CT9 1VC
+ VAT: GB901261911 | EORI: GB901261911000
+
+
+
+ Plan                                                                                            VAT                     Amount (£)
+
+ Shopify Basic (Monthly)                                                                         0% RC                      £25.00
+
+
+ NOTES & STATUTORY DECLARATIONS                                                       Subtotal                              £25.00
+ Reverse charge: Customer to account for UK VAT under Notice 741A Section 5 (UK VRN   VAT (0% Reverse Charge)                £0.00
+ GB901261911 on file).
+                                                                                      Total Paid by Card                   £25.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                       Page 1 of 1
+
