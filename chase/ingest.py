@@ -39,7 +39,7 @@ def pdf_text(path: Path) -> str:
     PDF_CACHE.mkdir(exist_ok=True)
     cached = PDF_CACHE / (hashlib.sha1(path.read_bytes()).hexdigest() + ".txt")
     if cached.exists():
-        return cached.read_text()
+        return cached.read_text(encoding="utf-8")
     if not shutil.which("pdftotext"):
         raise SystemExit(f"\nERROR: no cached text for {path.name} and pdftotext is not installed.\n"
                          "Install poppler (Mac: brew install poppler) or make sure chase/pdf_cache/ is present.\n")
@@ -48,7 +48,7 @@ def pdf_text(path: Path) -> str:
                              capture_output=True, text=True, timeout=30).stdout
     except Exception:
         txt = ""
-    cached.write_text(txt)
+    cached.write_text(txt, encoding="utf-8")
     return txt
 
 
@@ -58,7 +58,7 @@ def ocr_text(path: Path, cache_dir: Path) -> str:
     cache_dir.mkdir(parents=True, exist_ok=True)
     cached = cache_dir / (hashlib.sha1(path.read_bytes()).hexdigest() + ".txt")
     if cached.exists():
-        return cached.read_text()
+        return cached.read_text(encoding="utf-8")
     if not shutil.which("tesseract"):
         raise SystemExit(f"\nERROR: no OCR result cached for {path.name} and tesseract is not installed.\n"
                          "Install it (Mac: brew install tesseract) or make sure chase/ocr_cache/ is present.\n")
@@ -67,7 +67,7 @@ def ocr_text(path: Path, cache_dir: Path) -> str:
                              capture_output=True, text=True, timeout=60).stdout
     except Exception:
         txt = ""
-    cached.write_text(txt)
+    cached.write_text(txt, encoding="utf-8")
     return txt
 
 
@@ -75,7 +75,7 @@ def ocr_text(path: Path, cache_dir: Path) -> str:
 def load_bank_jsonl(pack: Path, prefix: str) -> list[dict]:
     """Pre-parsed bank lines from the starter kit (Format B Open Banking for Hughes)."""
     out = []
-    for line in (pack / "starter/data/bank_lines.jsonl").open():
+    for line in (pack / "starter/data/bank_lines.jsonl").open(encoding="utf-8"):
         r = json.loads(line)
         if not r["id"].startswith(prefix + "-"):
             continue
@@ -93,7 +93,7 @@ def load_bank_jsonl(pack: Path, prefix: str) -> list[dict]:
 
 def load_bank_format_a(pack: Path, path: Path, prefix: str, tag: str) -> list[dict]:
     """Bank Format A CSV (Thameside/Lloyds layout). Used for files that arrive later, e.g. this-week/."""
-    rel = str(path.relative_to(pack))
+    rel = path.relative_to(pack).as_posix()
     raw = path.read_bytes()
     try:
         text = raw.decode("utf-8-sig")
@@ -149,7 +149,7 @@ def load_sales_invoices(pack: Path, folder: Path) -> list[dict]:
             "total": money(total.group(1)) if total else None,
             "cis": cis,
             "description": desc.group(1).strip() if desc else "",
-            "source": {"file": str(p.relative_to(pack)), "locator": "page 1",
+            "source": {"file": p.relative_to(pack).as_posix(), "locator": "page 1",
                        "excerpt": f"{num.group(1) if num else p.stem} {dt.group(1) if dt else ''} "
                                   f"{bill.group(1).strip() if bill else ''} total £{money(total.group(1)) if total else '?'}"},
             "text": t,
@@ -221,7 +221,7 @@ def load_documents(pack: Path, folders: list[Path], ocr_cache: Path) -> list[dic
                 txt = ocr_text(p, ocr_cache)
             else:
                 continue
-            rel = str(p.relative_to(pack))
+            rel = p.relative_to(pack).as_posix()
             first = next((ln.strip() for ln in txt.splitlines() if ln.strip()), "")
             docs.append({"file": rel, "text": txt,
                          "source": {"file": rel, "locator": "page 1" if p.suffix == ".pdf" else "image (OCR)",
@@ -230,4 +230,4 @@ def load_documents(pack: Path, folders: list[Path], ocr_cache: Path) -> list[dic
 
 
 def load_text_messages(path: Path) -> str:
-    return path.read_text(errors="replace") if path.exists() else ""
+    return path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""

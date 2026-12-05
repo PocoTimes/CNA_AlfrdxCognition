@@ -30,7 +30,7 @@ def _norm(domain: str) -> str:
 
 
 def _read(path: Path) -> dict:
-    m = email.message_from_file(path.open(errors="replace"), policy=policy.default)
+    m = email.message_from_file(path.open(encoding="utf-8", errors="replace"), policy=policy.default)
     body = m.get_body(preferencelist=("plain",))
     text = body.get_content() if body else ""
     frm = str(m["From"] or "")
@@ -49,7 +49,7 @@ def scan(pack: Path) -> list[dict]:
 
     holds = []
     for m in mails:
-        rel = str(m["path"].relative_to(pack))
+        rel = m["path"].relative_to(pack).as_posix()
         reasons, evidence = [], [{"file": rel, "locator": "email headers + body",
                                   "excerpt": f"From: {m['from']} | {m['subject']}"}]
         dom = m["domain"]
@@ -92,7 +92,7 @@ def scan(pack: Path) -> list[dict]:
                         bank = re.search(r"Sort Code:?\s*([\d-]{8})\s*\|?\s*Account Number:?[\s\S]{0,120}?(\d{8})\b", t)
                         on_file = {"phone": tel.group(1).strip() if tel else None,
                                    "bank": f"{bank.group(1)} / {bank.group(2)}" if bank else None,
-                                   "source": {"file": str(pdf.relative_to(pack)), "locator": "page 1",
+                                   "source": {"file": pdf.relative_to(pack).as_posix(), "locator": "page 1",
                                               "excerpt": f"genuine document from {lookalike}"}}
                         evidence.append(dict(on_file["source"], note="contact details on file"))
                         break

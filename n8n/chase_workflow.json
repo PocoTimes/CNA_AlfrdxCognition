@@ -1,0 +1,284 @@
+{
+  "id": "kkChaseLoop00001",
+  "name": "Keane & Keith: chase loop (Fiona approves, simulated Sam replies)",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "chase",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "b0b4a736-a229-5171-805f-52744c12e94b",
+      "name": "Approved chase (from app)",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.2,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "1f5c233d-e4b4-5a7a-9db4-e0e319716f48"
+    },
+    {
+      "parameters": {
+        "jsCode": "// How Sam reacts this time. Real clients don't always answer: sometimes they send the document,\n// sometimes they ask something back, sometimes they stall. Force one with ?behaviour=answers|asks_question|stalls\nconst HINTS = {\n  answers: \"Answer what you can from what you know. If the message asks about Brixmoor's payments, send the bank file.\",\n  asks_question: \"Before answering properly, ask Fiona one short question back about something in her message that a busy builder might not follow (for example what a CIS statement is, or which account she means). Answer at most one thing. Don't send any file.\",\n  stalls: \"You're busy on site. Stall: say you'll sort it later or tonight. Don't answer the questions and don't send any file.\",\n};\nconst body = $json.body ?? {};\n// Settings from the repo's .env (n8n/start.mjs allows env access). Defaults if env access is blocked (e.g. n8n Cloud).\nconst envOr = (name, fallback) => { try { return $env[name] || fallback; } catch (e) { return fallback; } };\nconst forced = $json.query?.behaviour;\nconst r = Math.random();\nconst behaviour = HINTS[forced] ? forced : r < 0.5 ? 'answers' : r < 0.75 ? 'asks_question' : 'stalls';\nreturn [{ json: {\n  client: body.client ?? 'hughes',\n  to: body.to ?? null,\n  approvedBy: body.approvedBy ?? null,\n  items: body.items ?? [],\n  message: body.text ?? '',\n  behaviour,\n  hint: HINTS[behaviour],\n  voiceId: envOr('ELEVENLABS_VOICE_ID', 'JBFqnCBsd6RMkjVDRZzb'),\n  ttsModel: envOr('ELEVENLABS_TTS_MODEL', 'eleven_multilingual_v2'),\n  appUrl: envOr('CHASE_APP_URL', 'http://localhost:3000'),\n} }];"
+      },
+      "id": "b7d8cc0a-aee4-5037-9db4-f16ca953b474",
+      "name": "Pick how Sam reacts",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        220,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Message from your accountant Fiona:\n{{ $json.message }}\n\nHow you react this time: {{ $json.hint }}",
+        "options": {
+          "systemMessage": "You are playing Sam Hughes, a sole-trader builder in south London (Hughes Build & Renovate), replying on WhatsApp to his accountant Fiona at Keane & Keith. This is a clearly labelled simulation for a demo.\n\nWrite like Sam: short, casual, mostly lowercase, a bit rushed, friendly. One WhatsApp message.\n\nWhat you know (from the case files). Never invent amounts, dates, names or documents:\n- Brixmoor hasn't stopped paying. Since about October they pay into your OTHER bank account, at Thameside, because their office changed something. You have that account's bank statement file and can send it.\n- The £212.40 at Trademill on 14 October was tiles and adhesive for the bathroom job in Norbury.\n- Calloway & Pike's CIS statement for the month to 5 November: you don't have it and haven't asked them for it yet. You cannot send it.\nIf asked about anything else, say you're not sure.\n\nOnly answer what the message actually asks. If it thanks you for something already sorted, don't repeat it.\n\nReply with ONLY a JSON object and nothing else:\n{\"reply\": \"<your WhatsApp message>\", \"send_bank_statement\": true or false}\nsend_bank_statement is true only if you send the Thameside bank file in this message, and only when the message still asks about Brixmoor's payments.",
+          "enableStreaming": false
+        }
+      },
+      "id": "481e78f0-5a85-53d8-bc63-ed031621c378",
+      "name": "Sam (AI Agent, simulated client)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 3.1,
+      "position": [
+        460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "modelName": "models/gemini-3.5-flash-lite",
+        "options": {
+          "temperature": 0.9
+        }
+      },
+      "id": "1070b218-2f85-5163-ae92-a9477bcb0965",
+      "name": "Google Gemini Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
+      "typeVersion": 1.2,
+      "position": [
+        460,
+        220
+      ],
+      "credentials": {
+        "googlePalmApi": {
+          "id": "kkGeminiFromEnv",
+          "name": "Gemini (key from GEMINI_API_KEY)"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// The agent's text -> the reply the app saves. Always labelled simulated: it is never a real client message.\nconst raw = String($json.output ?? '').replace(/^```(?:json)?\\s*|\\s*```$/g, '').trim();\nlet out;\ntry { out = JSON.parse(raw); } catch (e) { out = { reply: raw, send_bank_statement: false }; }\nconst ctx = $('Pick how Sam reacts').first().json;\nreturn [{ json: {\n  client: ctx.client,\n  from: 'Sam Hughes',\n  text: String(out.reply ?? '').trim(),\n  attachments: out.send_bank_statement === true ? ['bank_statement'] : [],\n  staged: true,\n  via: `n8n AI Agent on Gemini, behaviour: ${ctx.behaviour}`,\n  behaviour: ctx.behaviour,\n} }];"
+      },
+      "id": "4c380e07-9754-5ff9-888c-6782f72d5d55",
+      "name": "Parse Sam reply",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        800,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.elevenlabs.io/v1/text-to-speech/{{ $('Pick how Sam reacts').first().json.voiceId }}?output_format=opus_48000_64",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ text: $json.text, model_id: $('Pick how Sam reacts').first().json.ttsModel }) }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "data"
+            }
+          },
+          "timeout": 60000
+        }
+      },
+      "id": "75ea4707-2c55-5ae9-b0b5-e7ac10bc97e8",
+      "name": "Voice Sam (ElevenLabs)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1020,
+        0
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kkElevenFromEnv",
+          "name": "ElevenLabs (key from ELEVENLABS_API_KEY)"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Attach the ElevenLabs voice note to Sam's reply. If text-to-speech failed (no key, API error), send text only.\nconst reply = { ...$('Parse Sam reply').first().json };\nconst item = $input.first();\nif (item.binary?.data && !item.json.error) {\n  const buf = await this.helpers.getBinaryDataBuffer(0, 'data');\n  reply.audio_base64 = buf.toString('base64');\n  reply.audio_name = 'voice.ogg';\n  reply.via += ', voiced by ElevenLabs';\n} else {\n  reply.via += ', text only (no ElevenLabs voice)';\n}\nreturn [{ json: reply }];"
+      },
+      "id": "0cbf5d53-4064-5805-92f2-f42e25ccfc20",
+      "name": "Attach voice note",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1240,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $('Pick how Sam reacts').first().json.appUrl }}/api/reply",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify($json) }}",
+        "options": {
+          "timeout": 30000
+        }
+      },
+      "id": "1c47fddd-fdf7-563d-8138-aee8aab41fda",
+      "name": "Post reply to app",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.5,
+      "position": [
+        1460,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "={{ JSON.stringify({ ...$('Parse Sam reply').first().json, voice: !!$('Attach voice note').first().json.audio_base64, saved: $json.saved ?? [] }) }}",
+        "options": {
+          "responseCode": 200
+        }
+      },
+      "id": "70aa730a-613c-5de8-9882-9f866048751a",
+      "name": "Respond 200 with reply",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.5,
+      "position": [
+        1680,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "content": "## Chase loop: Fiona approves, n8n delivers, a simulated Sam replies\n1. **Webhook** gets what the app's *Approve and send* posts: `{client, channel, to, text, items, approvedBy, at}`. Nothing reaches here without Fiona's approval.\n2. **Pick how Sam reacts**: answers / asks a question / stalls, like a real client. Force with `?behaviour=` on the URL.\n3. **AI Agent + Google Gemini** plays Sam, grounded only on facts from the data pack (he can't invent figures or documents). Key comes from env `GEMINI_API_KEY` (see README), never stored here.\n4. **Voice Sam (ElevenLabs)** turns his words into a voice note (skipped on error: text only).\n5. **Post reply to app** (`/api/reply`): saved in the pack's layout, shown to Fiona, read by `chase/run.py reply` when she clicks *Read Sam's reply*.\n   The app transcribes the voice note with ElevenLabs speech-to-text, as it would a real client's.\n6. **Respond** 200 with Sam's reply.\n\nIn production step 3 is the client's real WhatsApp.",
+        "width": 1000,
+        "height": 400
+      },
+      "id": "70b24682-39fb-566c-986d-602bdac0e38e",
+      "name": "About",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -420
+      ]
+    }
+  ],
+  "connections": {
+    "Approved chase (from app)": {
+      "main": [
+        [
+          {
+            "node": "Pick how Sam reacts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Pick how Sam reacts": {
+      "main": [
+        [
+          {
+            "node": "Sam (AI Agent, simulated client)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Gemini Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Sam (AI Agent, simulated client)",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Sam (AI Agent, simulated client)": {
+      "main": [
+        [
+          {
+            "node": "Parse Sam reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Sam reply": {
+      "main": [
+        [
+          {
+            "node": "Voice Sam (ElevenLabs)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Voice Sam (ElevenLabs)": {
+      "main": [
+        [
+          {
+            "node": "Attach voice note",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Attach voice note": {
+      "main": [
+        [
+          {
+            "node": "Post reply to app",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post reply to app": {
+      "main": [
+        [
+          {
+            "node": "Respond 200 with reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {},
+  "active": false
+}

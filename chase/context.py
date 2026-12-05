@@ -45,9 +45,9 @@ def build(pack: Path, client: str = "hughes", extra_bank: list[Path] | None = No
     chat_msgs = []
     for p in chat.rglob("_chat.txt"):
         import re
-        for m in re.finditer(r"^\[(\d{2}/\d{2}/\d{4}), (\d{2}:\d{2}:\d{2})\] ([^:]+): (.*)$", p.read_text(errors="replace"), re.M):
+        for m in re.finditer(r"^\[(\d{2}/\d{2}/\d{4}), (\d{2}:\d{2}:\d{2})\] ([^:]+): (.*)$", p.read_text(encoding="utf-8", errors="replace"), re.M):
             chat_msgs.append({"who": m.group(3), "text": m.group(4),
-                              "source": {"file": str(p.relative_to(pack)), "locator": f"message {m.group(1)} {m.group(2)}",
+                              "source": {"file": p.relative_to(pack).as_posix(), "locator": f"message {m.group(1)} {m.group(2)}",
                                          "excerpt": m.group(4)[:120]}})
 
     cis, receipts = [], []

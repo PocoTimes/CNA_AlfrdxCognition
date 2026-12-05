@@ -97,7 +97,7 @@ export type AppState = {
   sendVia: "n8n" | "mock";
   modelPolish: boolean;
   askEnabled: boolean;
-  inbox: { kind: string; file: string }[];
+  inbox: { kind: string; file: string; text?: string; via?: string }[]; // text/via: latest client message, if any
   holds: Hold[];
   phishError: string | null;
   /** The email fraud scan's own numbers (the agent writes only the holds). */

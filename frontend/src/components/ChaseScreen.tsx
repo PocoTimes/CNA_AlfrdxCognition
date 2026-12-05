@@ -297,6 +297,11 @@ function NextBar({ state, busy, fionaCount, onReviewDraft, onReadReply, onRun }:
             <SourceLink key={f.file} src={{ file: f.file, locator: "file" }} className="chip">{f.kind}</SourceLink>
           ))}
         </span>
+        {state.inbox.filter((f) => f.text).map((f) => (
+          <span key={f.file} style={{ display: "block", marginTop: 6 }}>
+            &ldquo;{f.text}&rdquo;{f.via && <span className="muted"> · {f.via}</span>}
+          </span>
+        ))}
       </>
     );
     action = <button className="btn btn-primary" disabled={!!busy} onClick={onReadReply}>Read Sam&apos;s reply</button>;

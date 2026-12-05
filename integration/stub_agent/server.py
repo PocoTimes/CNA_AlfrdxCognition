@@ -2,7 +2,7 @@
 """STUB AGENT for the Chase route. NOT the real agent.
 
 Implements the contract in integration/contract.md with keyword rules, so the
-integration (Telegram, n8n, STT, replay, store) can be tested end to end before
+integration (STT, replay, store) can be tested end to end before
 the real agent exists. The real agent replaces this by changing AGENT_URL.
 
     python integration/stub_agent/server.py [--port 8000] [--reset]
@@ -170,7 +170,7 @@ def apply_reply(state: dict, client: str, rec: dict) -> tuple[list[str], list[di
 
     # hug-q1: Brixmoor paid into another account
     q1 = items.get("hug-q1")
-    if q1 and "brixmoor" in low and re.search(r"(other|another|different|second) account", low):
+    if q1 and "brixmoor" in low and re.search(r"\b(other|another|different|second|new)\b[\w\s]{0,25}\baccount", low):
         q1["answer"] = sentences_with(text, ["brixmoor", "account"])
         q1["answered_by"] = answered_by(rec)
         raise_status(q1, "answered")

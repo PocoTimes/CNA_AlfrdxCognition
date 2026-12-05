@@ -32,9 +32,12 @@ Every amount and reference opens the cited file in a side drawer with the row hi
 **Reset demo** (top right) wipes `.agent-state/`.
 
 ## Env
+All settings live in the repo's single `.env` (template: `../.env.example`), loaded by `next.config.ts`. A `frontend/.env.local` still works too.
+
 | Var | Effect |
 |---|---|
-| `N8N_WEBHOOK_URL` | Approved messages are POSTed here instead of mocked |
+| `N8N_WEBHOOK_URL` | Approved messages are POSTed here instead of mocked (`http://localhost:5678/webhook/chase`, see the root README's n8n section). n8n posts Sam's reply back to `POST /api/reply`, and "Read Sam's reply" then reads those replies instead of `this-week/hughes` |
+| `INBOX_DIR` | Optional: where `/api/reply` saves replies, relative to the pack; must be inside `integration/inbox/` (default `integration/inbox/simulated/hughes`) |
 | `ASK_AGENT_URL` | Ask tab forwards `{question, client, items, holds}` (the agent's own records for this run) here and expects `{answer, refs?}`. `chase/ask_server.py` today; Cognition can take the same slot |
 | `GEMINI_API_KEY` | Passed to `run.py` (message polish, matching free-text replies; trace marks those steps "model") and, if you start `ask_server.py` as above, to Ask. Without it Ask matches keywords only. The newest Flash model is picked automatically; on 5 Dec it timed out, so pin a fast one: `GEMINI_MODEL=gemini-3.1-flash-lite` (Ask answers in 1–4 s) |
 | `PACK_DIR` / `PYTHON` | Override the data pack root (default `..`) / Python binary |
@@ -44,5 +47,6 @@ Every amount and reference opens the cited file in a side drawer with the row hi
 - `POST /api/action`: `{type: "detect" | "approve" | "edit_draft" | "reject" | "ingest_reply" | "decide" | "verify_hold" | "reset", ...}`. Refused actions return 409 `{error}` (e.g. approving a stale draft)
 - `GET /api/source?file=`: raw pack file (only under `clients/`, `this-week/` and `firm/`)
 - `POST /api/ask`: proxy to `ASK_AGENT_URL`
+- `POST /api/reply`: a client reply from n8n, `{client, from?, text, attachments?: ["bank_statement"], staged?, via?}`. It's only saved, never acted on: Fiona reviews it and runs the agent with "Read Sam's reply"
 
 Data: Keane & Keith synthetic data, Alfrd (CC BY 4.0).

@@ -14,7 +14,7 @@ same four endpoints; swapping is just changing `AGENT_URL`.
   - `row`: 1-based line in a CSV file, where **the header is row 1**, so you can open the file and go to that line.
 - Item `status` is one of `open | answered | verified | escalated`. Status only moves forward.
 - `answer` is a **verbatim excerpt** of what the client said, or `null`. Never a figure the agent made up.
-- Never drop a source path. Every update carries `answered_by` with the message's `source.file` + `line` (or the saved Telegram media path).
+- Never drop a source path. Every update carries `answered_by` with the message's `source.file` + `line` (or the saved media path).
 
 ## `POST /compose`
 
@@ -47,9 +47,8 @@ The request is one message record following `schema/message.schema.json`
 | `attachment_paths` | string[] | local paths (pack-relative) of attachments the agent can open |
 | `staged` | bool, optional | `true` for anything staged for the demo. Must be carried into escalations |
 
-Channel mapping: pack WhatsApp text and files → `whatsapp`; voice notes → `voice_note`; live Telegram → `whatsapp`
-(or `voice_note` for voice), with `source.file` = the raw update saved under `integration/inbox/telegram/` and
-`source.message_id` = the Telegram message id.
+Channel mapping: pack WhatsApp text and files → `whatsapp`; voice notes → `voice_note`; live messages → `whatsapp`
+(or `voice_note` for voice), with `source.file` = the raw message saved under `integration/inbox/`.
 
 ```json
 // request (replay of the pack's voice note)

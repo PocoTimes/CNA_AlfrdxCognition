@@ -11,6 +11,7 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from datetime import date, datetime
 from pathlib import Path
 
@@ -73,14 +74,14 @@ def save(out: Path, ctx: dict, items: list[dict], message: str, stage: str, inpu
              "inputs": inputs, "summary": summary,
              "message": {"channel": ctx["cfg"]["channel"], "to": ctx["cfg"]["name"], "text": message},
              "items": public(items),
-             "holds": json.loads((out / "holds.json").read_text()) if (out / "holds.json").exists() else []}
-    (out / "open_items.json").write_text(json.dumps(state, indent=2, default=jsonable, ensure_ascii=False))
-    (out / f"open_items_{stage}.json").write_text(json.dumps(state, indent=2, default=jsonable, ensure_ascii=False))
-    (out / "message.txt").write_text(message)
+             "holds": json.loads((out / "holds.json").read_text(encoding="utf-8")) if (out / "holds.json").exists() else []}
+    (out / "open_items.json").write_text(json.dumps(state, indent=2, default=jsonable, ensure_ascii=False), encoding="utf-8")
+    (out / f"open_items_{stage}.json").write_text(json.dumps(state, indent=2, default=jsonable, ensure_ascii=False), encoding="utf-8")
+    (out / "message.txt").write_text(message, encoding="utf-8")
     # private copy with internals so the reply step can re-check receipts
-    (out / ".state_internal.json").write_text(json.dumps(items, default=jsonable, ensure_ascii=False))
+    (out / ".state_internal.json").write_text(json.dumps(items, default=jsonable, ensure_ascii=False), encoding="utf-8")
     if stage == "chase":  # the reply step always restarts from this snapshot, so re-running it is safe
-        (out / ".state_chase_internal.json").write_text(json.dumps(items, default=jsonable, ensure_ascii=False))
+        (out / ".state_chase_internal.json").write_text(json.dumps(items, default=jsonable, ensure_ascii=False), encoding="utf-8")
     return state
 
 
@@ -112,23 +113,25 @@ def discover_inbox(pack: Path, inbox: Path, since: datetime | None):
             bank.append(p)
     texts, sources = [], []
     for p in sorted(inbox.rglob("transcripts/*.txt")):
-        texts.append(p.read_text().strip())
-        sources.append({"file": str(p.relative_to(pack)), "locator": "voice note transcript",
+        texts.append(p.read_text(encoding="utf-8").strip())
+        sources.append({"file": p.relative_to(pack).as_posix(), "locator": "voice note transcript",
                         "excerpt": texts[-1][:120]})
     for chat in inbox.rglob("_chat.txt"):
         for m in re.finditer(r"^\[(\d{2}/\d{2}/\d{4}), (\d{2}:\d{2}:\d{2})\] ([^:]+): (.*)$",
-                             chat.read_text(errors="replace"), re.M):
+                             chat.read_text(encoding="utf-8", errors="replace"), re.M):
             when = datetime.strptime(m.group(1) + " " + m.group(2), "%d/%m/%Y %H:%M:%S")
             who, msg = m.group(3), m.group(4)
             if (since is None or when > since) and "Fiona" not in who and "<attached" not in msg:
                 texts.append(msg.strip())
-                sources.append({"file": str(chat.relative_to(pack)), "locator": f"message {m.group(1)} {m.group(2)}",
+                sources.append({"file": chat.relative_to(pack).as_posix(), "locator": f"message {m.group(1)} {m.group(2)}",
                                 "excerpt": msg[:120]})
     photo_dirs = [d for d in inbox.rglob("*") if d.is_dir() and any(d.glob("*.jpg"))]
     return bank, "\n\n".join(texts), (sources[0] if sources else None), photo_dirs, sources
 
 
 def main():
+    for stream in (sys.stdout, sys.stderr):  # Windows consoles/pipes default to cp1252: "✓" and "£" would crash print()
+        stream.reconfigure(encoding="utf-8", errors="replace")
     ap = argparse.ArgumentParser()
     ap.add_argument("cmd", choices=["detect", "reply", "phish", "verify"])
     ap.add_argument("--id", help="hold to release (verify)")
@@ -148,22 +151,22 @@ def main():
         if args.cmd == "phish":
             holds = phish.scan(pack)
             if hp.exists():  # a rescan keeps what a person already verified
-                prev = {h["id"]: h for h in json.loads(hp.read_text())}
+                prev = {h["id"]: h for h in json.loads(hp.read_text(encoding="utf-8"))}
                 for h in holds:
                     if prev.get(h["id"], {}).get("status") == "verified":
                         h["status"], h["resolution"] = "verified", prev[h["id"]]["resolution"]
         else:
-            holds = json.loads(hp.read_text())
+            holds = json.loads(hp.read_text(encoding="utf-8"))
             for h in holds:
                 if h["id"] == args.id:
                     h["status"] = "verified"
                     h["resolution"] = f"Verified by {args.by} at {datetime.now():%H:%M}: {args.note}".strip(": ")
-        hp.write_text(json.dumps(holds, indent=2, ensure_ascii=False, default=str))
+        hp.write_text(json.dumps(holds, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
         for f in ("open_items.json", "open_items_chase.json", "open_items_after_reply.json"):
             if (args.out / f).exists():  # keep the UI files in step
-                s = json.loads((args.out / f).read_text())
+                s = json.loads((args.out / f).read_text(encoding="utf-8"))
                 s["holds"] = holds
-                (args.out / f).write_text(json.dumps(s, indent=2, ensure_ascii=False, default=str))
+                (args.out / f).write_text(json.dumps(s, indent=2, ensure_ascii=False, default=str), encoding="utf-8")
         print(f"\n{sum(h['status'] == 'on_hold' for h in holds)} email(s) ON HOLD, "
               f"{sum(h['status'] == 'verified' for h in holds)} verified\n")
         for h in holds:
@@ -185,14 +188,14 @@ def main():
         snap = args.out / ".state_chase_internal.json"
         if not snap.exists():
             raise SystemExit("Run `python run.py detect` first: reply starts from the detect output.")
-        old = json.loads(snap.read_text())
+        old = json.loads(snap.read_text(encoding="utf-8"))
         since = datetime.strptime(args.since, "%Y-%m-%d %H:%M:%S") if args.since else None
         bank, text, src, photo_dirs, all_src = discover_inbox(pack, args.inbox.resolve(), since)
         ctx = context.build(pack, args.client, extra_bank=bank, extra_docs=photo_dirs)
         items = rep.apply_reply(old, ctx, text, src)
         msg = draft_message(items, ctx["cfg"], follow_up=True)
         state = save(args.out, ctx, items, msg, "after_reply",
-                     [str(p.relative_to(pack)) for p in bank] + [s["file"] for s in all_src])
+                     [p.relative_to(pack).as_posix() for p in bank] + [s["file"] for s in all_src])
     print_report(state)
 
 
