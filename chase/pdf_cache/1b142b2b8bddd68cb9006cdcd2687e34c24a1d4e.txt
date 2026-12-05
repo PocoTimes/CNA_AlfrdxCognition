@@ -1,0 +1,33 @@
+  Wandle Timber & Sheet Ltd                                   INVOICE
+  3 Millbrook Wharf, Croydon, CR0 3IM                         Number                             WTS-3267
+  Tel: 020 7946 0404 | Email: sales@wandletimber.test
+                                                              Date                             16/10/2026
+  VAT Reg No: GB901659211 | Company No: 98412257
+                                                              Account                          HUGHES-CR0
+                                                              Payment               Paid by Bank Transfer
+
+
+ BILL TO                                                      ACCOUNT REFERENCE
+
+ Hughes Build & Renovate                                      Document: WTS-3267
+ 9 Heathfield Close, Croydon CR0 4MV                          Issued: 16/10/2026
+
+
+
+ Description                                            Qty          Net (£)       VAT (20%)      Total (£)
+
+ 12mm WBP Plywood & Moisture Resistant MDF Sheets        1           134.00           26.80        160.80
+
+
+
+                                                              Net                                 £134.00
+
+                                                              VAT (20%)                            £26.80
+
+                                                              Total Paid                         £160.80
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                              Page 1 of 1
+

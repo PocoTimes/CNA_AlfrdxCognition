@@ -1,0 +1,33 @@
+  Wandle Timber & Sheet Ltd                                   INVOICE
+  3 Millbrook Wharf, Croydon, CR0 3IM                         Number                             WTS-3419
+  Tel: 020 7946 0404 | Email: sales@wandletimber.test
+                                                              Date                             24/11/2026
+  VAT Reg No: GB901659211 | Company No: 98412257
+                                                              Account                          HUGHES-CR0
+                                                              Payment               Paid by Bank Transfer
+
+
+ BILL TO                                                      ACCOUNT REFERENCE
+
+ Hughes Build & Renovate                                      Document: WTS-3419
+ 9 Heathfield Close, Croydon CR0 4MV                          Issued: 24/11/2026
+
+
+
+ Description                                            Qty          Net (£)       VAT (20%)      Total (£)
+
+ 25mm MDF Alcove Boards & Pine Skirting Lengths          1           138.00           27.60        165.60
+
+
+
+                                                              Net                                 £138.00
+
+                                                              VAT (20%)                            £27.60
+
+                                                              Total Paid                          £165.60
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                              Page 1 of 1
+

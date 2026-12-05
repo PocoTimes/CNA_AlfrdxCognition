@@ -45,14 +45,14 @@ def split_by_item(text: str, items: list[dict]) -> dict[str, str]:
         current = None
         for s in [s.strip() for s in re.split(r"(?<=[.!?])\s+", para) if s.strip()]:
             low, nums = s.lower(), spoken_numbers(s)
-            hit = None
+            hit, best = None, 0
             for it in items:
                 terms = [t.lower() for t in it.get("match_terms", [])]
                 amt = it.get("amount")
-                if any(t and t in low for t in terms if not re.fullmatch(r"[\d.]+", t)) or \
-                        (amt and int(abs(amt)) in nums):
-                    hit = it["id"]
-                    break
+                score = (2 if amt and int(abs(amt)) in nums else 0) + \
+                        (1 if any(t and t in low for t in terms if not re.fullmatch(r"[\d.]+", t)) else 0)
+                if score > best:
+                    hit, best = it["id"], score
             if hit:
                 current = hit
             if current and not re.search(r"\b(nearly home|speak tomorrow|cheers|thanks)\b", low):

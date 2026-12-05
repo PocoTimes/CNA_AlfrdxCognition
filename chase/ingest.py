@@ -30,22 +30,38 @@ def parse_date(s: str) -> date | None:
     return None
 
 
+PDF_CACHE = Path(__file__).parent / "pdf_cache"
+
+
 def pdf_text(path: Path) -> str:
+    """PDF -> text. Results ship in pdf_cache/ (keyed by file hash), so no install is needed."""
+    import hashlib
+    PDF_CACHE.mkdir(exist_ok=True)
+    cached = PDF_CACHE / (hashlib.sha1(path.read_bytes()).hexdigest() + ".txt")
+    if cached.exists():
+        return cached.read_text()
+    if not shutil.which("pdftotext"):
+        raise SystemExit(f"\nERROR: no cached text for {path.name} and pdftotext is not installed.\n"
+                         "Install poppler (Mac: brew install poppler) or make sure chase/pdf_cache/ is present.\n")
     try:
-        return subprocess.run(["pdftotext", "-layout", str(path), "-"],
-                              capture_output=True, text=True, timeout=30).stdout
+        txt = subprocess.run(["pdftotext", "-layout", str(path), "-"],
+                             capture_output=True, text=True, timeout=30).stdout
     except Exception:
-        return ""
+        txt = ""
+    cached.write_text(txt)
+    return txt
 
 
 def ocr_text(path: Path, cache_dir: Path) -> str:
     """OCR an image (receipt photo). Cached so re-runs are instant."""
+    import hashlib
     cache_dir.mkdir(parents=True, exist_ok=True)
-    cached = cache_dir / (re.sub(r"[^A-Za-z0-9._-]", "_", str(path)) + ".txt")
+    cached = cache_dir / (hashlib.sha1(path.read_bytes()).hexdigest() + ".txt")
     if cached.exists():
         return cached.read_text()
     if not shutil.which("tesseract"):
-        return ""
+        raise SystemExit(f"\nERROR: no OCR result cached for {path.name} and tesseract is not installed.\n"
+                         "Install it (Mac: brew install tesseract) or make sure chase/ocr_cache/ is present.\n")
     try:
         txt = subprocess.run(["tesseract", str(path), "-", "--psm", "6"],
                              capture_output=True, text=True, timeout=60).stdout

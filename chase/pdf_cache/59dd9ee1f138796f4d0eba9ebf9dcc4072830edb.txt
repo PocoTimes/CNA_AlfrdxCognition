@@ -1,0 +1,58 @@
+ Trademill Builders Merchants                                                     MONTHLY TRADE ACCOUNT
+                                                                                  STATEMENT
+ 10 Beddington Trade Yard, Croydon, CR0 8KC
+ Tel: 020 7946 0403 | Email: trade@trademillmerchants.test                        Period                            November 2026
+ VAT Reg No: GB901645511 | Company No: 98412241
+                                                                                  Account Holder     Hughes Build & Renovate
+                                                                                  Trade Account
+                                                                                                                          TM-88412
+                                                                                  No
+
+                                                                                  Settlement
+                                                                                                                        30/11/2026
+                                                                                  Date
+
+
+                            MONTH PURCHASES
+ OPENING BALANCE                                        MONTH VAT (20%)          TOTAL SETTLED              CLOSING BALANCE
+                            (NET)
+
+ £0.00                      £1,070.50                   £214.10                  £1,284.60                  £0.00
+
+
+ Date          Ticket           Job Ref             Code & Description                     Qty    Net (£)     VAT (£)     Gross (£)
+
+ 03/11/2026    TM-ORD-9380      SUTTON FIT-OUT      TM-5118 38MM LAMINATE WORKTOP            2    230.00       46.00        276.00
+                                                    3.0M OAK
+
+ 03/11/2026    TM-ORD-9380      SUTTON FIT-OUT      TM-5140 MDF SKIRTING TORUS              12    120.00       24.00        144.00
+                                                    144MM 4.2M
+
+ 06/11/2026    TM-ORD-9402      SUTTON FIT-OUT      TM-5146 MDF ARCHITRAVE SET 68MM          8    144.00       28.80        172.80
+ 06/11/2026    TM-ORD-9402      SUTTON FIT-OUT      TM-7112 DECORATORS CAULK &               4     96.00       19.20        115.20
+                                                    SILICONE BX12
+
+ 08/11/2026    TM-ORD-9425      GARAGE              TM-4471 4X2 C16 3.6M REGULARISED        24    150.00       30.00        180.00
+                                STUDWORK
+
+ 08/11/2026    TM-ORD-9425      GARAGE              TM-6140 50MM PIR INSULATION              6    159.00       31.80        190.80
+                                STUDWORK            BOARD 2400X1200
+
+ 18/11/2026    TM-ORD-9461      BECKENHAM WC        TM-7712 12MM MARINE PLYWOOD              3    114.00       22.80        136.80
+                                                    2440X1220
+
+ 18/11/2026    TM-ORD-9461      BECKENHAM WC        TM-7105 MULTI-FINISH PLASTER 25KG        5     57.50       11.50         69.00
+               TOTAL                                Trade Account TM-88412 (November             1,070.5      214.10      1,284.60
+                                                    2026)                                              0
+
+
+ NOTES
+
+ Settled in full on 30/11/2026 from Foundry Bank ref TM-88412-2026-11.
+ Valid VAT invoice summary for all trade credit deliveries listed above.
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                      Page 1 of 1
+

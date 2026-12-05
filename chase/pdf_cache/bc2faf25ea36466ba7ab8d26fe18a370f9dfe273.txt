@@ -1,0 +1,33 @@
+  Wandle Timber & Sheet Ltd                                   INVOICE
+  3 Millbrook Wharf, Croydon, CR0 3IM                         Number                             WTS-3142
+  Tel: 020 7946 0404 | Email: sales@wandletimber.test
+                                                              Date                             15/09/2026
+  VAT Reg No: GB901659211 | Company No: 98412257
+                                                              Account                          HUGHES-CR0
+                                                              Payment               Paid by Bank Transfer
+
+
+ BILL TO                                                      ACCOUNT REFERENCE
+
+ Hughes Build & Renovate                                      Document: WTS-3142
+ 9 Heathfield Close, Croydon CR0 4MV                          Issued: 15/09/2026
+
+
+
+ Description                                            Qty          Net (£)       VAT (20%)      Total (£)
+
+ Oak Veneer Door Casings & PSE Pine Mouldings            1           124.50           24.90        149.40
+
+
+
+                                                              Net                                 £124.50
+
+                                                              VAT (20%)                            £24.90
+
+                                                              Total Paid                          £149.40
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                              Page 1 of 1
+

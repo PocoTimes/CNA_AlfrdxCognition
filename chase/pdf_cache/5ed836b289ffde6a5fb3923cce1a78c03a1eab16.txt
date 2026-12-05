@@ -1,0 +1,33 @@
+  Wandle Timber & Sheet Ltd                                   INVOICE
+  3 Millbrook Wharf, Croydon, CR0 3IM                         Number                             WTS-3224
+  Tel: 020 7946 0404 | Email: sales@wandletimber.test
+                                                              Date                             06/10/2026
+  VAT Reg No: GB901659211 | Company No: 98412257
+                                                              Account                          HUGHES-CR0
+                                                              Payment               Paid by Bank Transfer
+
+
+ BILL TO                                                      ACCOUNT REFERENCE
+
+ Hughes Build & Renovate                                      Document: WTS-3224
+ 9 Heathfield Close, Croydon CR0 4MV                          Issued: 06/10/2026
+
+
+
+ Description                                            Qty          Net (£)       VAT (20%)      Total (£)
+
+ Treated Fence Posts, C24 Joists & Feather Edge          1           156.00           31.20        187.20
+
+
+
+                                                              Net                                 £156.00
+
+                                                              VAT (20%)                            £31.20
+
+                                                              Total Paid                          £187.20
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                              Page 1 of 1
+

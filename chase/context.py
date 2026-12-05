@@ -21,7 +21,7 @@ def build(pack: Path, client: str = "hughes", extra_bank: list[Path] | None = No
           extra_docs: list[Path] | None = None, ocr_cache: Path | None = None) -> dict:
     cfg = CLIENTS[client]
     cdir = pack / "clients" / client
-    ocr_cache = ocr_cache or Path(__file__).parent / ".ocr_cache"
+    ocr_cache = ocr_cache or Path(__file__).parent / "ocr_cache"
 
     bank = ingest.load_bank_jsonl(pack, cfg["prefix"])
     for i, p in enumerate(extra_bank or []):

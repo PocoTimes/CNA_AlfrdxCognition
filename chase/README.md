@@ -3,7 +3,7 @@
 Finds what's missing in a client's records, asks for it in one short message, then reads the reply and
 updates every item, with evidence pointing back to the exact row, page or image.
 
-Python 3.10+, standard library only. Needs `pdftotext` (poppler) and `tesseract` for receipt photos.
+Python 3.10+, standard library only. No installs needed for the pack: PDF text and receipt OCR ship in `pdf_cache/` and `ocr_cache/`. `pdftotext` (poppler) and `tesseract` are only needed for brand-new files.
 - Mac: `brew install poppler tesseract`
 - Windows: install poppler + Tesseract and add both to PATH
 
@@ -19,7 +19,7 @@ python run.py detect --pack $PACK
 python run.py reply --pack $PACK --inbox $PACK/this-week/hughes
 ```
 
-The first run OCRs about 45 receipt photos (around 15 s). After that, results are cached in `.ocr_cache/`.
+OCR results ship in `ocr_cache/` (keyed by file hash), so it runs even without tesseract. If a receipt is new and tesseract is missing, it stops with an error instead of silently flagging every receipt as missing.
 
 Optional: `export GEMINI_API_KEY=...` (free from aistudio.google.com) lets an LLM map free-text replies to
 items and polish the message. Without the key, rules do everything, so the demo can't break on a bad API call.
