@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import type { AppState, Item, Status, TraceStep } from "@/lib/types";
 import { AskPanel } from "./AskPanel";
+import { FraudRow, FraudView } from "./FraudView";
 import { Journey, ToastView, useToast } from "./journey";
 import {
   Amount, SourceLink, STATUS_LABEL, StatusMarker, TopBar, fmtDay, fmtTime, shortRef,
@@ -12,6 +13,7 @@ import { useAppState } from "./useAppState";
 type Filter = "all" | "waiting" | "fiona" | "done";
 type Tab = "activity" | "draft" | "ask";
 const REPLY = "__reply__";
+const FRAUD = "__fraud__";
 const STEP_DELAY = 0.16; // seconds between trace steps arriving; queue rows follow the same beat
 
 export function ChaseScreen() {
@@ -57,7 +59,8 @@ export function ChaseScreen() {
       : filter === "waiting" ? ["asked", "not_asked", "partial"].includes(i.status)
       : filter === "fiona" ? i.status === "needs_fiona"
       : i.status === "cleared");
-  const order = [...(state?.reply && filter === "all" ? [REPLY] : []), ...shown.map((i) => i.id)];
+  const hasFraud = !!state && state.stage !== "empty" && (!!state.fraudScan || !!state.phishError) && filter === "all";
+  const order = [...(state?.reply && filter === "all" ? [REPLY] : []), ...shown.map((i) => i.id), ...(hasFraud ? [FRAUD] : [])];
   const orderKey = order.join(",");
   const sel = selected ?? (state?.reply ? REPLY : items[0]?.id ?? null);
 
@@ -88,7 +91,8 @@ export function ChaseScreen() {
     done: items.filter((i) => i.status === "cleared").length,
   };
   const showReply = sel === REPLY && !!state.reply;
-  const current = showReply ? null : items.find((i) => i.id === sel) ?? items[0];
+  const showFraud = sel === FRAUD && hasFraud;
+  const current = showReply || showFraud ? null : items.find((i) => i.id === sel) ?? items[0];
   const working = busy === "detect" || busy === "ingest_reply";
   const p0 = state.pending;
   const draftText = p0 ? (edit?.draftId === p0.draftId ? edit.text : p0.text) : "";
@@ -102,7 +106,11 @@ export function ChaseScreen() {
     const s = await act({ type: "detect" });
     if (s) {
       const sam = s.items.filter((i) => i.ask === "client").length;
-      show({ text: `Found ${s.items.length} items: ${sam} to ask Sam, ${s.items.length - sam} for Fiona. Nothing is sent until you approve.`, action: { label: "Review draft", onClick: reviewDraft } });
+      const held = s.holds.filter((h) => h.status === "on_hold").length;
+      show({
+        text: `Found ${s.items.length} items: ${sam} to ask Sam, ${s.items.length - sam} for Fiona.${held ? ` ${held} email${held === 1 ? "" : "s"} held as possible fraud.` : ""} Nothing is sent until you approve.`,
+        action: { label: "Review draft", onClick: reviewDraft },
+      });
     }
   }
   function reviewDraft() {
@@ -205,17 +213,20 @@ export function ChaseScreen() {
                     <ItemRow
                       key={`${state.run}:${it.agentId}`}
                       item={it}
-                      selected={!showReply && current?.agentId === it.agentId}
+                      selected={!showReply && !showFraud && current?.agentId === it.agentId}
                       onSelect={() => setSelected(it.id)}
                       from={changed[it.agentId]}
                       enterDelay={freshRun && !state.reply ? (2 + idx) * STEP_DELAY : null}
                     />
                   ))}
                   {shown.length === 0 && <div className="empty">Nothing here.</div>}
+                  {hasFraud && (
+                    <FraudRow state={state} selected={showFraud} onSelect={() => setSelected(FRAUD)} />
+                  )}
                 </section>
                 <section className="detail" aria-live="polite">
-                  <div key={showReply ? REPLY : current?.agentId} className="fadein" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
-                    {showReply ? <ReplyView state={state} onPick={(id) => { setFilter("all"); setSelected(id); }} /> : current ? <ItemDetail item={current} /> : null}
+                  <div key={showReply ? REPLY : showFraud ? FRAUD : current?.agentId} className="fadein" style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+                    {showFraud ? <FraudView state={state} /> : showReply ? <ReplyView state={state} onPick={(id) => { setFilter("all"); setSelected(id); }} /> : current ? <ItemDetail item={current} /> : null}
                   </div>
                 </section>
               </div>

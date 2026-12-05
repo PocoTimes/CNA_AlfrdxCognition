@@ -100,4 +100,8 @@ export type AppState = {
   inbox: { kind: string; file: string }[];
   holds: Hold[];
   phishError: string | null;
+  /** The email fraud scan's own numbers (the agent writes only the holds). */
+  fraudScan: FraudScan | null;
 };
+
+export type FraudScan = { at: string; scanned: number; ms: number; sources: { label: string; n: number }[] };

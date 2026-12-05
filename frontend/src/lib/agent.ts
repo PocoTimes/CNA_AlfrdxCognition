@@ -6,7 +6,7 @@ import { createHash, randomUUID } from "node:crypto";
 import { promises as fs } from "node:fs";
 import path from "node:path";
 import type {
-  AppState, Decision, Hold, Item, PendingAction, ReplyLine, SourceRef, Stage, Status, TraceStep,
+  FraudScan, AppState, Decision, Hold, Item, PendingAction, ReplyLine, SourceRef, Stage, Status, TraceStep,
 } from "./types";
 
 // ---------------------------------------------------------------- paths
@@ -49,6 +49,7 @@ type Store = {
   reply: (NonNullable<AppState["reply"]> & { hash: string }) | null;
   decisions: Record<string, Decision>;
   phishError?: string | null; // why the email scan couldn't run, shown instead of silently skipping
+  fraudScan?: FraudScan | null;
   history: Record<string, { at: string; text: string }[]>;
 };
 
@@ -234,6 +235,7 @@ export async function getState(): Promise<AppState> {
     inbox: s.stage === "empty" || s.stage === "chase" ? [] : await inboxSummary(),
     holds: agent?.holds ?? [],
     phishError: s.phishError ?? null,
+    fraudScan: s.fraudScan ?? null,
   };
 }
 
@@ -295,7 +297,7 @@ export function detect() {
     await scanEmails(s);
     s.pending = draftPending(agent, false);
     await step(s, {
-      action: process.env.GEMINI_API_KEY ? "Model" : "Drafted",
+      action: "Drafted",
       by: process.env.GEMINI_API_KEY ? "model" : "code",
       detail: `${s.pending!.itemIds.length} questions to ${agent.message.to.split(" (")[0]} on ${agent.message.channel}` +
         ` · each cites an item`,
@@ -461,27 +463,32 @@ export function decide(agentId: string, option: string, note: string) {
 }
 
 // ---------------------------------------------------------------- phish-proof (chase/phish.py)
-async function countEmails() {
-  let n = 0;
-  const dirs = [path.join(PACK, "firm", "inbox")];
-  for (const top of ["clients", "this-week"]) {
+async function countEmails(): Promise<FraudScan["sources"]> {
+  const count = async (d: string) => {
+    try { return (await fs.readdir(/*turbopackIgnore: true*/ d)).filter((f) => f.endsWith(".eml")).length; } catch { return 0; }
+  };
+  const under = async (top: string) => {
+    let n = 0;
     try {
-      for (const c of await fs.readdir(/*turbopackIgnore: true*/ `${PACK}/${top}`)) dirs.push(path.join(PACK, top, c, "email"));
+      for (const c of await fs.readdir(/*turbopackIgnore: true*/ `${PACK}/${top}`)) n += await count(path.join(PACK, top, c, "email"));
     } catch { /* missing */ }
-  }
-  for (const d of dirs) {
-    try { n += (await fs.readdir(/*turbopackIgnore: true*/ d)).filter((f) => f.endsWith(".eml")).length; } catch { /* missing */ }
-  }
-  return n;
+    return n;
+  };
+  return [
+    { label: "firm inbox", n: await count(path.join(PACK, "firm", "inbox")) },
+    { label: "client email", n: await under("clients") },
+    { label: "this week", n: await under("this-week") },
+  ];
 }
 
-/** Runs the email fraud scan. If it can't run, detection still stands and the trace says why. */
 async function scanEmails(s: Store) {
-  const emails = await countEmails();
+  const sources = await countEmails();
+  const emails = sources.reduce((a, x) => a + x.n, 0);
   try {
     const { ms } = await runAgent(["phish", "--pack", PACK, "--out", OUT]);
     const holds = (await readAgent())?.holds ?? [];
     s.phishError = null;
+    s.fraudScan = { at: new Date().toISOString(), scanned: emails, ms, sources };
     await step(s, { action: "Scanned", by: "code", detail: `${emails} emails for payment fraud · ${holds.length} held · ${ms} ms` });
     for (const h of holds) {
       await step(s, { action: "Held", detail: h.title.replace(/^On hold: /, ""), by: "code", refs: h.evidence.slice(0, 1), mark: "fiona" });
@@ -489,6 +496,7 @@ async function scanEmails(s: Store) {
   } catch (e) {
     const why = (e instanceof Error ? e.message : String(e)).replace(/^chase agent exited \d+: /, "").replace(/^ERROR: /, "").split("\n")[0];
     s.phishError = why;
+    s.fraudScan = null;
     await step(s, { action: "Skipped", by: "code", detail: `email fraud scan: ${why}` });
   }
 }
