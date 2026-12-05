@@ -12,29 +12,68 @@ import os
 import re
 import urllib.request
 
-MODEL = os.environ.get("GEMINI_MODEL", "gemini-2.5-flash")
+_MODEL = os.environ.get("GEMINI_MODEL")  # leave unset: the newest stable Flash model is picked automatically
 
 
 def available() -> bool:
     return bool(os.environ.get("GEMINI_API_KEY"))
 
 
+def pick_model(names: list[str]) -> str | None:
+    """Newest stable Flash model: skip preview/exp/lite/tts/image/audio/live variants."""
+    bad = ("preview", "exp", "lite", "tts", "image", "audio", "live", "thinking", "8b", "latest")
+    ok = [n for n in names if "flash" in n and not any(b in n for b in bad)]
+    if not ok:
+        ok = [n for n in names if "flash" in n and "tts" not in n and "image" not in n]
+
+    def ver(n):
+        m = re.search(r"gemini-(\d+(?:\.\d+)?)", n)
+        return float(m.group(1)) if m else 0.0
+    return max(ok, key=lambda n: (ver(n), -len(n))) if ok else None
+
+
+def model() -> str:
+    global _MODEL
+    if _MODEL:
+        return _MODEL
+    key = os.environ.get("GEMINI_API_KEY")
+    try:
+        req = urllib.request.Request("https://generativelanguage.googleapis.com/v1beta/models?pageSize=200",
+                                     headers={"x-goog-api-key": key})
+        with urllib.request.urlopen(req, timeout=15) as r:
+            data = json.load(r)
+        names = [m["name"].split("/")[-1] for m in data.get("models", [])
+                 if "generateContent" in m.get("supportedGenerationMethods", [])]
+        _MODEL = pick_model(names) or "gemini-flash-latest"
+    except Exception as e:
+        print(f"[llm] couldn't list models ({e}); trying gemini-flash-latest")
+        _MODEL = "gemini-flash-latest"
+    print(f"[llm] using model {_MODEL}")
+    return _MODEL
+
+
 def ask(prompt: str, want_json: bool = False, timeout: int = 30) -> str | None:
     key = os.environ.get("GEMINI_API_KEY")
     if not key:
         return None
-    url = f"https://generativelanguage.googleapis.com/v1beta/models/{MODEL}:generateContent?key={key}"
+    url = f"https://generativelanguage.googleapis.com/v1beta/models/{model()}:generateContent"
     body = {"contents": [{"parts": [{"text": prompt}]}],
             "generationConfig": {"temperature": 0.2}}
     if want_json:
         body["generationConfig"]["responseMimeType"] = "application/json"
     req = urllib.request.Request(url, data=json.dumps(body).encode(),
-                                 headers={"Content-Type": "application/json"})
+                                 headers={"Content-Type": "application/json", "x-goog-api-key": key})
     try:
         with urllib.request.urlopen(req, timeout=timeout) as r:
             data = json.load(r)
         return data["candidates"][0]["content"]["parts"][0]["text"]
     except Exception as e:  # never let the demo die on an API hiccup
+        global _MODEL
+        if "404" in str(e) and not os.environ.get("GEMINI_MODEL_FIXED"):
+            os.environ["GEMINI_MODEL_FIXED"] = "1"  # model name retired: re-pick once and retry
+            _MODEL = None
+            os.environ.pop("GEMINI_MODEL", None)
+            return ask(prompt, want_json, timeout)
         print(f"[llm] falling back to rules ({type(e).__name__}: {e})")
         return None
 
