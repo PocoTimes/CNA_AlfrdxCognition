@@ -3,7 +3,7 @@
   "client_name": "Sam Hughes (Hughes Build & Renovate)",
   "as_of": "2026-11-30",
   "stage": "after_reply",
-  "generated_at": "2026-12-05T12:15:20",
+  "generated_at": "2026-12-05T13:03:35",
   "inputs": [
     "this-week/hughes/bank/Statement_2026-09-01_2026-11-30.csv",
     "this-week/hughes/transcripts/00000026-AUDIO-2026-12-02-21-47-10.txt",
@@ -75,13 +75,13 @@
         {
           "file": "clients/hughes/cis/Brixmoor_CIS_2026-10-05.pdf",
           "locator": "page 1",
-          "excerpt": "Brixmoor Developments Ltd                                                                   CIS PAYMENT AND DEDUCTION",
+          "excerpt": "Brixmoor Developments Ltd CIS statement · month to 05/10/2026 · HB-0416, HB-0420 · deducted at 20%",
           "note": "contractor's CIS statement says it paid HB-0420, but no credit appears in the Foundry account"
         },
         {
           "file": "clients/hughes/whatsapp/WhatsApp Chat - Sam Hughes/00000025-PHOTO-2026-11-14-20-18-33.jpg",
           "locator": "image (OCR)",
-          "excerpt": "BRIXMOOR DEVELOPMENTS LTD",
+          "excerpt": "Brixmoor Developments Ltd CIS statement · month to 05/11/2026 · HB-0425, HB-0430 · deducted at 30% · CIS £876.00",
           "note": "contractor's CIS statement says it paid HB-0425, HB-0430, but no credit appears in the Foundry account"
         },
         {
@@ -144,7 +144,7 @@
         {
           "file": "clients/hughes/cis/Calloway_Pike_CIS_2026-10-05.pdf",
           "locator": "page 1",
-          "excerpt": "Calloway & Pike Construction Ltd                                                      CIS MONTHLY DEDUCTION",
+          "excerpt": "Calloway & Pike Construction Ltd CIS statement · month to 05/10/2026 · HB-0414 · deducted at 20% · CIS £506.00",
           "note": "statements we do have from this contractor"
         }
       ],
@@ -164,7 +164,7 @@
         {
           "file": "clients/hughes/whatsapp/WhatsApp Chat - Sam Hughes/00000025-PHOTO-2026-11-14-20-18-33.jpg",
           "locator": "image (OCR)",
-          "excerpt": "BRIXMOOR DEVELOPMENTS LTD",
+          "excerpt": "Brixmoor Developments Ltd CIS statement · month to 05/11/2026 · HB-0425, HB-0430 · deducted at 30% · CIS £876.00",
           "note": "statement showing 30% deduction"
         },
         {
@@ -176,7 +176,7 @@
         {
           "file": "clients/hughes/cis/Brixmoor_CIS_2026-09-05.pdf",
           "locator": "page 1",
-          "excerpt": "Brixmoor Developments Ltd                                                                   CIS PAYMENT AND DEDUCTION",
+          "excerpt": "Brixmoor Developments Ltd CIS statement · month to 05/09/2026 · HB-0412 · deducted at 20%",
           "note": "earlier statement at 20%"
         }
       ],
@@ -202,7 +202,7 @@
         {
           "file": "clients/hughes/receipts/IMG_4489.jpg",
           "locator": "image (OCR)",
-          "excerpt": "TRADEMILL BUILDERS MERCHANTS",
+          "excerpt": "Trademill Builders Merchants · 14/10/2026 · TM-7740 PORC WALL 600x300 BO x5 £123.00; T-7745 FLEX ADH WHITE 20KG x3 £54.00 · total £212.40",
           "note": "receipt has no job reference"
         },
         {

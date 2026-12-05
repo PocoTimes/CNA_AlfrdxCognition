@@ -167,7 +167,15 @@ def parse_cis(text: str, src: dict) -> dict | None:
     contractor = re.split(r"\s{3,}", first)[0].strip()
     rates = sorted({int(r) for r in re.findall(r"\b(20|30)\s?%", text)})
     invoices = sorted(set(re.findall(r"HB-\d{4}", text)))
-    return {"contractor": contractor, "month_end": parse_date(m.group(1)) if m else None,
+    month_end = parse_date(m.group(1)) if m else None
+    tot = re.search(r"(?:Total CIS Tax Deducted|Amount of CIS tax deducted|CIS TAX DEDUCTED)[^\n£]*?" + MONEY, text, re.I)
+    src = dict(src, excerpt=" · ".join(x for x in [
+        f"{contractor.title()} CIS statement",
+        f"month to {month_end:%d/%m/%Y}" if month_end else "",
+        ", ".join(invoices),
+        f"deducted at {'/'.join(str(r) + '%' for r in rates)}" if rates else "",
+        f"CIS £{money(tot.group(1)):,.2f}" if tot else ""] if x))
+    return {"contractor": contractor, "month_end": month_end,
             "rates": rates, "invoices": invoices, "source": src, "text": text}
 
 
@@ -184,6 +192,13 @@ def parse_receipt(text: str, src: dict) -> dict:
     first = next((ln.strip(" {|") for ln in t.splitlines() if ln.strip()), "")
     fd = re.search(r"(\d{4}-\d{2}-\d{2})", src["file"].split("/")[-1])
     rdate = parse_date(d.group(1)) if d else (parse_date(fd.group(1)) if fd else None)
+    issuer = next((ln.strip(" {|") for ln in t.splitlines() if ln.strip()), "")
+    lines = [ln.strip() for ln in t.splitlines() if re.search(r"£\s?\d", ln)
+             and not re.search(r"TOTAL|NET|VAT @|SUBTOTAL", ln, re.I)][:2]
+    totals_ = [money(x) for x in re.findall(r"TOTAL[^\n£]*?" + MONEY, t, re.I)]
+    src = dict(src, excerpt=" · ".join(x for x in [
+        issuer.title(), f"{rdate:%d/%m/%Y}" if rdate else "", "; ".join(lines)[:90],
+        f"total £{max(totals_):,.2f}" if totals_ else ""] if x))
     return {"date": rdate,
             "total": max(totals) if totals else None,
             "job_ref": ref.group(1).strip() if ref else None,

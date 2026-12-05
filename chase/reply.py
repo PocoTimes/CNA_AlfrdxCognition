@@ -98,7 +98,7 @@ def apply_reply(old_items: list[dict], ctx_new: dict, reply_text: str, reply_sou
         if it["status"] in ("resolved",):
             result.append(it)
             continue
-        if it["id"] not in new_items:
+        if it["id"] not in new_items and it["kind"] not in ("new_bank_account", "suspicious_email"):
             it["status"] = "resolved"
             ev = []
             if it["kind"] == "unpaid_invoice":

@@ -79,6 +79,8 @@ def save(out: Path, ctx: dict, items: list[dict], message: str, stage: str, inpu
     (out / "message.txt").write_text(message)
     # private copy with internals so the reply step can re-check receipts
     (out / ".state_internal.json").write_text(json.dumps(items, default=jsonable, ensure_ascii=False))
+    if stage == "chase":  # the reply step always restarts from this snapshot, so re-running it is safe
+        (out / ".state_chase_internal.json").write_text(json.dumps(items, default=jsonable, ensure_ascii=False))
     return state
 
 
@@ -180,7 +182,10 @@ def main():
         msg = draft_message(items, ctx["cfg"])
         state = save(args.out, ctx, items, msg, "chase", [f"clients/{args.client}/"])
     else:
-        old = json.loads((args.out / ".state_internal.json").read_text())
+        snap = args.out / ".state_chase_internal.json"
+        if not snap.exists():
+            raise SystemExit("Run `python run.py detect` first: reply starts from the detect output.")
+        old = json.loads(snap.read_text())
         since = datetime.strptime(args.since, "%Y-%m-%d %H:%M:%S") if args.since else None
         bank, text, src, photo_dirs, all_src = discover_inbox(pack, args.inbox.resolve(), since)
         ctx = context.build(pack, args.client, extra_bank=bank, extra_docs=photo_dirs)
