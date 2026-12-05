@@ -73,3 +73,24 @@ After the reply:
 - `reply.py`: reads replies (spoken amounts like "two hundred and twelve" included) and checks them against the records
 - `llm.py`: optional Gemini layer
 - `run.py`: CLI and JSON output
+
+## Side quest: Phish-proof
+
+```bash
+python run.py phish  --pack ..        # scan every email, hold suspicious ones
+python run.py verify --pack .. --id phish:20261124-1342-183-hmrc-tax-refund --note "confirmed fake, reported"
+```
+
+It learns which sender domains are normal from all the emails in the pack. Then it holds any email that comes from a
+**look-alike domain** or **pretends to be HMRC/gov**, *and* asks for a money action (change bank details,
+send card details, click to claim). Each hold says what to check and how, using the phone number from the
+genuine invoice already on file, never a number from the suspicious email.
+
+It finds 3 holds and 0 false alarms across all 337 emails:
+- **Bluebell "updated bank details"** (Larkhall): sent from `bluebell-coffee.test`, a look-alike of `bluebellcoffee.test`. The new account
+  12-39-99 / 99887766 doesn't match the genuine invoice (12-35-10 / 81002345). The fix: call 020 7946 0320.
+- **Maya's forward of it** ("can you update this? 🙏"): held too, because the agent judges the original sender.
+- **Fake HMRC tax refund**: sent from `hmrc-gov-uk.test`, with a link to a refund "portal".
+
+Holds are written to `out/holds.json` and added to every `open_items*.json` as `"holds": [...]`,
+each with `status: "on_hold" | "verified"`, `reasons`, `question` (what to do), `requested_change` and `evidence`.

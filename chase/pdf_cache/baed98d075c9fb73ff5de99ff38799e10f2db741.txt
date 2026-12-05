@@ -1,0 +1,32 @@
+  Meridian Green Coffee                                                                COMMERCIAL INVOICE (USD)
+  440 Piermont Plaza, Suite 600, New York, NY 10013, USA                               Number                            MGC-2026-1014
+  Tel: +1 212 555 0164 | Email: billing@meridiangreencoffee.test
+                                                                                       Date                                14/10/2026
+                                                                                       Due Date                            13/11/2026
+                                                                                       Currency                                      USD
+
+
+ BILL TO                                                                               PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                          USD Wire: Account US-88201944 | SWIFT/BIC:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                                 MGCBUS33XXX | Ref: MGC-2026-1014
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                       Qty   Unit Price   VAT              Net     VAT Amt               Total
+
+ Colombia Huila & Christmas Blend Green Coffee             1500 kg        $10.00       0%     $15,000.00         $0.00      $15,000.00
+ Lot (1,500 kg)
+
+
+ NOTES & STATUTORY DECLARATIONS                                                        Subtotal (ex VAT)                    $15,000.00
+ Zero-rated green coffee beans (UK VAT Notice 701/14).                                 VAT                                          $0.00
+
+                                                                                       Total Payable                        $15,000.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                            Page 1 of 1
+

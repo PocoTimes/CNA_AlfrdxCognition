@@ -1,0 +1,35 @@
+  Pressmark Packaging Ltd                                                       TAX INVOICE
+  18 Crayford Industrial Yard, Dartford, DA1 5MK                                Number                             PM-2026-1104
+  Tel: 01632 960321 | Email: accounts@pressmarkpackaging.test
+                                                                                Date                                  04/11/2026
+  VAT Reg: GB901508511 | Co No: 98412101
+                                                                                Due Date                              18/11/2026
+                                                                                Currency                                         GBP
+
+
+ BILL TO                                                                        PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                   Bank: Sort Code 12-35-11 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                          81002356 | Ref: PM-2026-1104
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                Qty   Unit Price   VAT              Net     VAT Amt                 Total
+
+ 250 g Matte Kraft Valve Coffee Bags -                6 1000s     £118.00      20%         £708.00      £141.60              £849.60
+ Christmas Run (per 1,000)
+
+
+
+                                                                                Subtotal (ex VAT)                            £708.00
+
+                                                                                VAT                                          £141.60
+
+                                                                                Total Payable                            £849.60
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                         Page 1 of 1
+

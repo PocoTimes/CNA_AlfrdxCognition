@@ -1,0 +1,35 @@
+  Northfold Labels                                                                TAX INVOICE
+  Unit 3, Medway Print Park, Rochester, ME2 4IC                                   Number                                  NF-8812
+  Tel: 01632 960322 | Email: billing@northfoldlabels.test
+                                                                                  Date                                10/09/2026
+  VAT Reg: GB901522211 | Co No: 98412113
+                                                                                  Due Date                            24/09/2026
+                                                                                  Currency                                        GBP
+
+
+ BILL TO                                                                          PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                     Bank: Sort Code 12-35-12 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                            81002367 | Ref: NF-8812
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                  Qty   Unit Price   VAT              Net    VAT Amt                 Total
+
+ Roll-Fed Blend Labels - Arch Rival & Stockwell             1 lot   £270.00      20%         £270.00       £54.00         £324.00
+ Sunrise (6,000)
+
+
+
+                                                                                  Subtotal (ex VAT)                       £270.00
+
+                                                                                  VAT                                          £54.00
+
+                                                                                  Total Payable                           £324.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                       Page 1 of 1
+

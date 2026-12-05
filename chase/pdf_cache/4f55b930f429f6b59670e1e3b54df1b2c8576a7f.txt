@@ -1,0 +1,32 @@
+  Stockwell Arches Ltd                                                             TAX INVOICE
+  2A Lansdowne Mews, London, SW8 4IK                                               Number                          SA-RENT-202611
+  Tel: 020 7946 0326 | Email: lettings@stockwellarches.test
+                                                                                   Date                                 01/11/2026
+                                                                                   Due Date                             02/11/2026
+                                                                                   Currency                                         GBP
+
+
+ BILL TO                                                                           PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                      Bank: Sort Code 12-35-16 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                             81002401 | Ref: SA-RENT-202611
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                  Qty    Unit Price   VAT            Net       VAT Amt                 Total
+
+ Arch 7 Mordaunt Yard Commercial Rent                    1 month    £2,200.00      0%     £2,200.00           £0.00       £2,200.00
+ (November 2026) - Exempt (no option to tax)
+
+
+ NOTES & STATUTORY DECLARATIONS                                                    Subtotal (ex VAT)                      £2,200.00
+ Rent paid by Standing Order on 1st of month.                                      VAT                                           £0.00
+
+                                                                                   Total Payable                         £2,200.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                            Page 1 of 1
+

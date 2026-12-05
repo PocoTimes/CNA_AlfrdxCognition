@@ -17,6 +17,7 @@ from pathlib import Path
 import context
 import detect as det
 import llm
+import phish
 import reply as rep
 
 HERE = Path(__file__).parent
@@ -71,7 +72,8 @@ def save(out: Path, ctx: dict, items: list[dict], message: str, stage: str, inpu
              "stage": stage, "generated_at": datetime.now().isoformat(timespec="seconds"),
              "inputs": inputs, "summary": summary,
              "message": {"channel": ctx["cfg"]["channel"], "to": ctx["cfg"]["name"], "text": message},
-             "items": public(items)}
+             "items": public(items),
+             "holds": json.loads((out / "holds.json").read_text()) if (out / "holds.json").exists() else []}
     (out / "open_items.json").write_text(json.dumps(state, indent=2, default=jsonable, ensure_ascii=False))
     (out / f"open_items_{stage}.json").write_text(json.dumps(state, indent=2, default=jsonable, ensure_ascii=False))
     (out / "message.txt").write_text(message)
@@ -126,7 +128,10 @@ def discover_inbox(pack: Path, inbox: Path, since: datetime | None):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("cmd", choices=["detect", "reply"])
+    ap.add_argument("cmd", choices=["detect", "reply", "phish", "verify"])
+    ap.add_argument("--id", help="hold to release (verify)")
+    ap.add_argument("--by", default="Fiona")
+    ap.add_argument("--note", default="", help="how it was verified, e.g. 'called 020 7946 0320'")
     ap.add_argument("--pack", required=True, type=Path)
     ap.add_argument("--client", default="hughes")
     ap.add_argument("--out", type=Path, default=HERE / "out")
@@ -134,6 +139,40 @@ def main():
     ap.add_argument("--since", default="2026-11-28 10:15:00", help="only read client messages after this time")
     args = ap.parse_args()
     pack = args.pack.resolve()
+
+    if args.cmd in ("phish", "verify"):
+        args.out.mkdir(parents=True, exist_ok=True)
+        hp = args.out / "holds.json"
+        if args.cmd == "phish":
+            holds = phish.scan(pack)
+            if hp.exists():  # a rescan keeps what a person already verified
+                prev = {h["id"]: h for h in json.loads(hp.read_text())}
+                for h in holds:
+                    if prev.get(h["id"], {}).get("status") == "verified":
+                        h["status"], h["resolution"] = "verified", prev[h["id"]]["resolution"]
+        else:
+            holds = json.loads(hp.read_text())
+            for h in holds:
+                if h["id"] == args.id:
+                    h["status"] = "verified"
+                    h["resolution"] = f"Verified by {args.by} at {datetime.now():%H:%M}: {args.note}".strip(": ")
+        hp.write_text(json.dumps(holds, indent=2, ensure_ascii=False, default=str))
+        for f in ("open_items.json", "open_items_chase.json", "open_items_after_reply.json"):
+            if (args.out / f).exists():  # keep the UI files in step
+                s = json.loads((args.out / f).read_text())
+                s["holds"] = holds
+                (args.out / f).write_text(json.dumps(s, indent=2, ensure_ascii=False, default=str))
+        print(f"\n{sum(h['status'] == 'on_hold' for h in holds)} email(s) ON HOLD, "
+              f"{sum(h['status'] == 'verified' for h in holds)} verified\n")
+        for h in holds:
+            print(f"[{'HOLD ' if h['status'] == 'on_hold' else 'OK   '}] {h['title']}")
+            if h.get("forwarded_by"):
+                print(f"        forwarded by {h['forwarded_by']}")
+            for why in h["reasons"]:
+                print(f"        ! {why}")
+            print(f"        -> {h['resolution'] or h['question']}")
+            print(f"        · {h['evidence'][0]['file']}\n")
+        return
 
     if args.cmd == "detect":
         ctx = context.build(pack, args.client)

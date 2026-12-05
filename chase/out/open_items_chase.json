@@ -3,7 +3,7 @@
   "client_name": "Sam Hughes (Hughes Build & Renovate)",
   "as_of": "2026-11-30",
   "stage": "chase",
-  "generated_at": "2026-12-05T11:58:00",
+  "generated_at": "2026-12-05T12:15:20",
   "inputs": [
     "clients/hughes/"
   ],
@@ -170,6 +170,107 @@
       "status": "open",
       "answer": null,
       "resolution": null
+    }
+  ],
+  "holds": [
+    {
+      "id": "phish:2026-11-20_1018_bluebell_bank_update",
+      "kind": "suspicious_email",
+      "ask": "fiona",
+      "status": "on_hold",
+      "title": "On hold: \"URGENT: Updated Bank Details for Bluebell Coffee Imports Ltd\"",
+      "question": "Do NOT update any bank details or pay to the new account. Verify by calling 020 7946 0320 (the number on the genuine invoice), not any number in this email.",
+      "reasons": [
+        "Sender domain bluebell-coffee.test is a look-alike of bluebellcoffee.test, the domain used in 4 earlier emails",
+        "Asks for a money action: \"update our payment details\"",
+        "Uses pressure / urgency wording",
+        "New account 12-39-99 / 99887766 doesn't match the one on the genuine invoice (12-35-10 / 81002345)"
+      ],
+      "requested_change": {
+        "sort_code": "12-39-99",
+        "account_number": "99887766"
+      },
+      "forwarded_by": null,
+      "evidence": [
+        {
+          "file": "clients/larkhall/email/2026-11-20_1018_bluebell_bank_update.eml",
+          "locator": "email headers + body",
+          "excerpt": "From: Bluebell Coffee Imports Accounts <accounts@bluebell-coffee.test> | URGENT: Updated Bank Details for Bluebell Coffee Imports Ltd"
+        },
+        {
+          "file": "clients/larkhall/bills/bluebell_coffee_imports_BCI-5478.pdf",
+          "locator": "page 1",
+          "excerpt": "genuine document from bluebellcoffee.test",
+          "note": "contact details on file"
+        }
+      ],
+      "answer": null,
+      "resolution": null,
+      "date": "Fri, 20 Nov 2026 10:18:00 +0000",
+      "amount": null
+    },
+    {
+      "id": "phish:2026-11-20_1044_fwd_bluebell_bank_update",
+      "kind": "suspicious_email",
+      "ask": "fiona",
+      "status": "on_hold",
+      "title": "On hold: \"Fwd: URGENT: Updated Bank Details for Bluebell Coffee Imports Ltd\"",
+      "question": "Do NOT update any bank details or pay to the new account. Verify by calling 020 7946 0320 (the number on the genuine invoice), not any number in this email.",
+      "reasons": [
+        "Sender domain bluebell-coffee.test is a look-alike of bluebellcoffee.test, the domain used in 4 earlier emails",
+        "Asks for a money action: \"Updated Bank Details\"",
+        "Uses pressure / urgency wording",
+        "New account 12-39-99 / 99887766 doesn't match the one on the genuine invoice (12-35-10 / 81002345)"
+      ],
+      "requested_change": {
+        "sort_code": "12-39-99",
+        "account_number": "99887766"
+      },
+      "forwarded_by": "Maya Fernandes <maya@larkhallcoffee.test>",
+      "evidence": [
+        {
+          "file": "clients/larkhall/email/2026-11-20_1044_fwd_bluebell_bank_update.eml",
+          "locator": "email headers + body",
+          "excerpt": "From: Maya Fernandes <maya@larkhallcoffee.test> | Fwd: URGENT: Updated Bank Details for Bluebell Coffee Imports Ltd"
+        },
+        {
+          "file": "clients/larkhall/bills/bluebell_coffee_imports_BCI-5478.pdf",
+          "locator": "page 1",
+          "excerpt": "genuine document from bluebellcoffee.test",
+          "note": "contact details on file"
+        }
+      ],
+      "answer": null,
+      "resolution": null,
+      "date": "Fri, 20 Nov 2026 10:44:00 +0000",
+      "amount": null
+    },
+    {
+      "id": "phish:20261124-1342-183-hmrc-tax-refund",
+      "kind": "suspicious_email",
+      "ask": "fiona",
+      "status": "on_hold",
+      "title": "On hold: \"URGENT: You are due a tax refund of £648.20\"",
+      "question": "Do NOT click the link or send any details. HMRC never asks for bank or card details by email. Report it to phishing@hmrc.gov.uk and delete it.",
+      "reasons": [
+        "Claims to be an official body but is sent from hmrc-gov-uk.test, not a gov.uk address",
+        "Link goes to refund-portal.hmrc-gov-uk.test",
+        "Asks for a money action: \"claim your refund\"",
+        "Uses pressure / urgency wording"
+      ],
+      "requested_change": null,
+      "forwarded_by": null,
+      "evidence": [
+        {
+          "file": "firm/inbox/20261124-1342-183-hmrc-tax-refund.eml",
+          "locator": "email headers + body",
+          "excerpt": "From: HM Revenue & Customs <noreply@hmrc-gov-uk.test> | URGENT: You are due a tax refund of £648.20"
+        }
+      ],
+      "answer": null,
+      "resolution": null,
+      "date": "Tue, 24 Nov 2026 13:42:00 +0000",
+      "amount": null
     }
   ]
 }
