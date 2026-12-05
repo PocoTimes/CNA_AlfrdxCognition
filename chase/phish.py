@@ -81,9 +81,12 @@ def scan(pack: Path) -> list[dict]:
         # What's on file for the real organisation, from documents we already trust
         on_file = {}
         if lookalike:
-            for pdf in pack.glob("clients/*/bills/*.pdf"):
-                if lookalike.split(".")[0] in pdf.name.replace("_", "").lower() or lookalike in ingest.pdf_text(pdf):
+            for pdf in sorted(pack.glob("clients/*/bills/*.pdf")):
+                try:  # an unreadable bill must never stop the scan
                     t = ingest.pdf_text(pdf)
+                except SystemExit:
+                    continue
+                if True:
                     if lookalike in t:
                         tel = re.search(r"Tel:?\s*([\d ]{10,14}\d)", t)
                         bank = re.search(r"Sort Code:?\s*([\d-]{8})\s*\|?\s*Account Number:?[\s\S]{0,120}?(\d{8})\b", t)

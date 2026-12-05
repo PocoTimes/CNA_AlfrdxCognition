@@ -1,0 +1,33 @@
+  Parcelwise                                                       MONTHLY COURIER INVOICE
+  30 Dartford Hub Road, Dartford, DA2 6CV                          Number                        PW-2609-924
+  Email: billing@parcelwise.test | VAT: GB901823611
+                                                                   Date                          30/09/2026
+                                                                   Payment                 Direct Debit 15th
+
+
+ BILL TO                                                           ACCOUNT REFERENCE
+
+ Marram & Moth Ltd                                                 Document: PW-2609-924
+ 3 Fort Lane                                                       Issued: 30/09/2026
+ Margate CT9 1VC
+ VAT: GB901261911 | EORI: GB901261911000
+
+
+
+ Service                                                     VAT             Net (£)   VAT (£)       Total (£)
+
+ UK Tracked 48 & Express Parcel Shipments (September 2026)   20%          £785.00      £157.00       £942.00
+
+
+
+                                                                   Net                               £785.00
+
+                                                                   VAT (20%)                         £157.00
+
+                                                                   Total Payable                    £942.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                 Page 1 of 1
+

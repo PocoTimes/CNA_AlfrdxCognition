@@ -1,0 +1,34 @@
+  Keane & Keith                                                                 TAX INVOICE
+  14 Cedars Yard, London SW4 9KM | Tel: 020 7946 0123                           Number                              KK-2026-0901
+  VAT Reg: GB901275611 | Email: accounts@keane-keith.test
+                                                                                Date                                   25/09/2026
+                                                                                Due Date                               30/09/2026
+                                                                                Currency                                        GBP
+
+
+ BILL TO                                                                        PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                   Bank Transfer to Keane & Keith | Sort Code: 12-34-50
+ Arch 7, Mordaunt Yard, London SW9 7CK                                          | Account: 10002345
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                Qty   Unit Price   VAT             Net       VAT Amt               Total
+
+ Monthly Bookkeeping, Payroll & Advisory               1 month    £380.00      20%         £380.00        £76.00           £456.00
+ Retainer (September 2026)
+
+
+
+                                                                                Subtotal (ex VAT)                          £380.00
+
+                                                                                VAT                                         £76.00
+
+                                                                                Total Payable                             £456.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                        Page 1 of 1
+

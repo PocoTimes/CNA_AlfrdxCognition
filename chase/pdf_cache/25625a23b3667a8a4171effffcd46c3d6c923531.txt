@@ -1,0 +1,35 @@
+  Dashline Couriers                                                               TAX INVOICE
+  Unit 6, Colnbrook Cargo Park, Slough, SL3 8MC                                   Number                             DL-EXP-202611
+  Tel: 020 7946 0328 | Email: exports@dashlinecouriers.test
+                                                                                  Date                                 26/11/2026
+  VAT Reg: GB901549611 | Co No: 98412179
+                                                                                  Due Date                             27/11/2026
+                                                                                  Currency                                         GBP
+
+
+ BILL TO                                                                          PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                     Bank: Sort Code 12-35-17 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                            81002412 | Ref: DL-EXP-202611
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                  Qty   Unit Price   VAT             Net      VAT Amt                 Total
+
+ International Air Export Freight - Halfmoon                   1    £205.00       0%         £205.00         £0.00         £205.00
+ Coffee Bar, Brooklyn NY                                shipment
+
+
+
+                                                                                  Subtotal (ex VAT)                        £205.00
+
+                                                                                  VAT                                           £0.00
+
+                                                                                  Total Payable                            £205.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                           Page 1 of 1
+

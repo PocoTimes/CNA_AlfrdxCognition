@@ -1,0 +1,35 @@
+  Volt & Co                                                                    TAX INVOICE
+  55 Turbine Way, Bristol, BS1 6OV                                             Number                               VC-2026-10
+  Tel: 01632 960329 | Email: business@voltandco.test
+                                                                               Date                                 23/10/2026
+  VAT Reg: GB901563311 | Co No: 98412181
+                                                                               Due Date                             02/11/2026
+                                                                               Currency                                         GBP
+
+
+ BILL TO                                                                       PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                  Bank: Sort Code 12-35-18 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                         81002423 | Ref: VC-2026-10
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                               Qty   Unit Price   VAT             Net      VAT Amt                 Total
+
+ Commercial Electricity & Gas Supply - Arch 7          1 month   £365.00      20%         £365.00       £73.00          £438.00
+ (October 2026)
+
+
+
+                                                                               Subtotal (ex VAT)                        £365.00
+
+                                                                               VAT                                          £73.00
+
+                                                                               Total Payable                            £438.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                        Page 1 of 1
+

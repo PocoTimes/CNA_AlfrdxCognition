@@ -1,0 +1,32 @@
+  Bluebell Coffee Imports Ltd                                                           TAX INVOICE
+  Unit 12, Silvertown Quay, London, E16 4CV                                             Number                                   BCI-5512
+  Tel: 020 7946 0320 | Email: accounts@bluebellcoffee.test
+                                                                                        Date                                  06/10/2026
+  VAT Reg: GB901494811 | Co No: 98412097
+                                                                                        Due Date                              05/11/2026
+                                                                                        Currency                                          GBP
+
+
+ BILL TO                                                                                PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                           Bank: Sort Code 12-35-10 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                                  81002345 | Ref: BCI-5512
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                    Qty       Unit Price   VAT              Net      VAT Amt                Total
+
+ Colombia Huila Washed Excelso Green Coffee                  450 kg          £8.00     20%     £3,600.00        £720.00        £4,320.00
+
+
+ NOTES & STATUTORY DECLARATIONS                                                         Subtotal (ex VAT)                      £3,600.00
+ Payment due within 30 days. Please quote invoice number on remittance.                 VAT                                          £720.00
+
+                                                                                        Total Payable                           £4,320.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                                 Page 1 of 1
+

@@ -1,0 +1,35 @@
+  Northfold Labels                                                                TAX INVOICE
+  Unit 3, Medway Print Park, Rochester, ME2 4IC                                   Number                                  NF-8865
+  Tel: 01632 960322 | Email: billing@northfoldlabels.test
+                                                                                  Date                                26/10/2026
+  VAT Reg: GB901522211 | Co No: 98412113
+                                                                                  Due Date                            09/11/2026
+                                                                                  Currency                                        GBP
+
+
+ BILL TO                                                                          PAYMENT DETAILS
+
+ Larkhall Coffee Roasters Ltd                                                     Bank: Sort Code 12-35-12 | Account Number:
+ Arch 7, Mordaunt Yard, London SW9 7CK                                            81002367 | Ref: NF-8865
+ VAT Reg: GB901234511 | Company No: 98412031
+
+
+
+ Description                                                  Qty   Unit Price   VAT              Net    VAT Amt                 Total
+
+ Winter Star Christmas Blend Metallic Foil                  1 lot   £310.00      20%         £310.00       £62.00         £372.00
+ Labels (5,000)
+
+
+
+                                                                                  Subtotal (ex VAT)                       £310.00
+
+                                                                                  VAT                                          £62.00
+
+                                                                                  Total Payable                           £372.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                                       Page 1 of 1
+

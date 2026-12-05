@@ -1,0 +1,33 @@
+  Keane & Keith                                                       FEE INVOICE
+  14 Cedars Yard, London SW4 9KM                                      Number                        KK-2026-09-MM
+  VAT: GB901275611
+                                                                      Date                            01/09/2026
+                                                                      Payment              Monthly Direct Debit
+
+
+ BILL TO                                                              ACCOUNT REFERENCE
+
+ Marram & Moth Ltd                                                    Document: KK-2026-09-MM
+ 3 Fort Lane                                                          Issued: 01/09/2026
+ Margate CT9 1VC
+ VAT: GB901261911 | EORI: GB901261911000
+
+
+
+ Description                                                    VAT             Net (£)   VAT (£)         Total (£)
+
+ Monthly Accountancy, VAT & FRS 105 Retainer (September 2026)   20%          £340.00      £68.00          £408.00
+
+
+
+                                                                      Net                                 £340.00
+
+                                                                      VAT (20%)                            £68.00
+
+                                                                      Total Due                          £408.00
+
+
+
+
+Synthetic data, Alfrd Hackathon 2026                                                                      Page 1 of 1
+
