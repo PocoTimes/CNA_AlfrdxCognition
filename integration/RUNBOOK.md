@@ -2,6 +2,38 @@
 
 All commands run from the **pack root**. Python 3.10+, standard library only (no `pip install`).
 
+## Main demo: Gemini plays the client (no phone, no Telegram)
+
+Setup (2 minutes): `cp integration/.env.example integration/.env`, then set `GEMINI_API_KEY` (and `ELEVENLABS_API_KEY`).
+
+```bash
+python integration/stub_agent/server.py --reset                      # terminal 1: agent API on :8000 (STUB)
+python integration/replay/replay_pack.py --target agent --reset      # terminal 2: the pack's REAL replies
+python integration/simulate/client_sim.py --reset                    # Gemini plays Sam (staged, labelled)
+python integration/simulate/client_sim.py --persona phish --turns 1  # Gemini plays a fake "Brixmoor" (staged)
+curl "localhost:8000/items?client=hughes"                            # the open-items list
+```
+
+Demo sequence (about 75 s):
+1. **Open items:** `curl -X POST localhost:8000/reset`, then show `/items`: 3 real questions, each with file + line evidence.
+2. **Real replies from the pack:** `replay_pack.py --target agent`. Sam's real voice note goes through ElevenLabs
+   (show `stt.py`'s similarity line), Q1 → `verified` with CSV rows 13, 17, 23, 30, 35, Q2 → `answered`, Q3 stays `open`,
+   and Fiona is alerted about the unknown Thameside account.
+3. **Live conversation (simulated, say so):** reset, then `client_sim.py`. The agent sends the chase, Gemini-as-Sam replies
+   and attaches the real bank CSV, the agent follows up asking only for Q3. Sam only knows facts taken from the pack,
+   so Gemini can't invent answers. Every message is `staged: true`, and the log is in `integration/inbox/simulated/`.
+4. **Phish (simulated, say so):** `client_sim.py --persona phish --turns 1`. Nothing changes and Fiona is alerted.
+   Mention the real pattern in the pack: `clients/larkhall/email/2026-11-20_1018_bluebell_bank_update.eml`.
+
+No Gemini key? `client_sim.py --human` lets you type Sam's replies yourself (still `staged: true`).
+Gemini's wording changes every run, but the logic doesn't. Rehearse once and keep the run you like on screen.
+
+---
+
+# Optional: live channel on a real phone (Telegram + n8n)
+
+Not needed for the main demo. Kept as a working option.
+
 ## 0. One-time setup (about 15 minutes)
 
 1. **Secrets:** `cp integration/.env.example integration/.env` and fill it in. `.env` is git-ignored.

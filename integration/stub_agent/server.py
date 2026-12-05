@@ -170,7 +170,7 @@ def apply_reply(state: dict, client: str, rec: dict) -> tuple[list[str], list[di
 
     # hug-q1: Brixmoor paid into another account
     q1 = items.get("hug-q1")
-    if q1 and "brixmoor" in low and re.search(r"(other|another|different|second) account", low):
+    if q1 and "brixmoor" in low and re.search(r"\b(other|another|different|second|new)\b[\w\s]{0,25}\baccount", low):
         q1["answer"] = sentences_with(text, ["brixmoor", "account"])
         q1["answered_by"] = answered_by(rec)
         raise_status(q1, "answered")
