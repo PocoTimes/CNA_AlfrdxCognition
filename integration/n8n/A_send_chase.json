@@ -1,0 +1,131 @@
+{
+  "name": "KK Chase A - send chase",
+  "nodes": [
+    {
+      "parameters": {},
+      "name": "Manual trigger",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "f85ffd08-8316-42b8-aee3-2ed718d648fd"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "={{ $vars.GATEWAY_URL }}/chase",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-KK-Secret",
+              "value": "={{ $vars.GATEWAY_SECRET }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\"client\": \"hughes\"}",
+        "options": {
+          "timeout": 180000
+        }
+      },
+      "name": "Gateway /chase (agent /compose)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        240,
+        0
+      ],
+      "id": "d5ce7e74-c10d-449b-9da8-85d44e4fbb88"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "replies",
+        "options": {}
+      },
+      "name": "Split replies",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        480,
+        0
+      ],
+      "id": "73a7d973-c49f-4d14-930f-c855fdad971d"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $json.chat_id }}",
+        "text": "={{ $json.text }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "name": "Telegram send (client or Fiona)",
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        720,
+        0
+      ],
+      "id": "bdd9d473-bbec-47da-a0dc-caf3fe27b31c",
+      "notes": "Select your Telegram bot credential after import (credentials are stripped from git)."
+    },
+    {
+      "parameters": {
+        "content": "## A. Send chase\nManual trigger -> gateway POST /chase -> agent POST /compose -> Telegram message to the client test chat.\nThe agent marks the items open in its store (single writer).\nNeeds n8n Variables GATEWAY_URL (tunnel URL) and GATEWAY_SECRET.",
+        "width": 520,
+        "height": 240
+      },
+      "name": "Note",
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        -300
+      ],
+      "id": "74321600-772a-4e80-8fb4-5bffbc5ad09e"
+    }
+  ],
+  "connections": {
+    "Manual trigger": {
+      "main": [
+        [
+          {
+            "node": "Gateway /chase (agent /compose)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Gateway /chase (agent /compose)": {
+      "main": [
+        [
+          {
+            "node": "Split replies",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split replies": {
+      "main": [
+        [
+          {
+            "node": "Telegram send (client or Fiona)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "pinData": {}
+}

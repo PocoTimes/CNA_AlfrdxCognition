@@ -1,0 +1,6 @@
+.env
+store/open_items.json
+store/*.tmp
+inbox/
+transcribe/out/
+__pycache__/
